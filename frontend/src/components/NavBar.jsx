@@ -60,7 +60,7 @@ const NavBar = ({ isDark = true }) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pt-4 pointer-events-none transition-all duration-300">
       <div
-        className={`pointer-events-auto w-full max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl transition-all duration-500 ${
+        className={`portfolio-nav pointer-events-auto w-full max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl transition-all duration-500 ${
           scrolled
             ? 'bg-surface-950/85 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)]'
             : 'bg-surface-900/60 backdrop-blur-lg border border-white/8 shadow-lg'
@@ -72,7 +72,7 @@ const NavBar = ({ isDark = true }) => {
           className="flex items-center gap-3 group"
           aria-label="SmartGanga Home"
         >
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-ganga-600 to-cyan-400 p-0.5 shadow-glow-cyan transition-transform duration-300 group-hover:scale-105">
+          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-ganga-600 to-ganga-400 p-0.5 shadow-glow-cyan transition-transform duration-300 group-hover:scale-105">
             <div className="w-full h-full bg-surface-950 rounded-[10px] flex items-center justify-center overflow-hidden">
               <img
                 src="https://nmcg.nic.in/images/nmcgGif.gif"
@@ -104,7 +104,7 @@ const NavBar = ({ isDark = true }) => {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-surface-950/40 p-1 rounded-xl border border-white/5">
+        <nav className="hidden xl:flex items-center gap-1 bg-surface-950/40 p-1 rounded-xl border border-white/5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
@@ -112,16 +112,17 @@ const NavBar = ({ isDark = true }) => {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={active ? "page" : undefined}
                 className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   active
                     ? 'text-white bg-white/10 shadow-sm border border-white/10'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-cyan-400' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 ${active ? 'text-ganga-400' : 'text-slate-400'}`} />
                 <span>{item.label}</span>
                 {active && (
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-gradient-to-r from-cyan-400 to-ganga-500 rounded-full" />
+                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-gradient-to-r from-ganga-400 to-ganga-500 rounded-full" />
                 )}
               </Link>
             );
@@ -142,12 +143,12 @@ const NavBar = ({ isDark = true }) => {
 
           {/* Ask Chacha Primary Button */}
           <button
-            onClick={() => navigate('/chat')}
-            className="relative group overflow-hidden flex items-center gap-2 px-4 py-1.5 rounded-xl bg-gradient-to-r from-ganga-600 via-cyan-500 to-ganga-600 bg-[length:200%_auto] hover:bg-right text-white text-xs sm:text-sm font-semibold shadow-glow-cyan transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            aria-label="Ask Chacha" onClick={() => navigate('/chat')}
+            className="portfolio-cta relative group flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold shadow-glow-cyan transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
-            <MessageSquare className="w-4 h-4 text-white animate-pulse" />
-            <span className="tracking-wide">Ask Chacha</span>
-            <Sparkles className="w-3 h-3 text-cyan-200 opacity-80" />
+            <MessageSquare className="w-4 h-4" />
+            <span className="tracking-wide hidden sm:inline">Ask Chacha</span>
+            <Sparkles className="w-3 h-3 opacity-80" />
           </button>
 
           {/* User Profile / Account */}
@@ -166,8 +167,8 @@ const NavBar = ({ isDark = true }) => {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-surface-950/80 border border-white/10 text-slate-300 hover:text-white"
-            aria-label="Toggle navigation menu"
+            className="xl:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-surface-950/80 border border-white/10 text-slate-300 hover:text-white"
+            aria-label="Toggle navigation menu" aria-expanded={menuOpen}
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -176,7 +177,7 @@ const NavBar = ({ isDark = true }) => {
 
       {/* Mobile Menu Dropdown */}
       {menuOpen && (
-        <div className="pointer-events-auto md:hidden absolute top-20 left-4 right-4 bg-surface-950/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 shadow-2xl flex flex-col gap-2">
+        <div className="pointer-events-auto xl:hidden absolute top-20 left-4 right-4 bg-surface-950/95 backdrop-blur-2xl border border-white/10 rounded-2xl p-4 shadow-2xl flex flex-col gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
@@ -184,10 +185,11 @@ const NavBar = ({ isDark = true }) => {
               <Link
                 key={item.to}
                 to={item.to}
+                aria-current={active ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                   active
-                    ? 'bg-ganga-600/20 text-cyan-300 border border-ganga-500/30'
+                    ? 'bg-ganga-600/20 text-ganga-300 border border-ganga-500/30'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
@@ -204,13 +206,13 @@ const NavBar = ({ isDark = true }) => {
               }}
               className="flex items-center gap-2 text-xs text-slate-400 px-3 py-2 rounded-lg bg-white/5"
             >
-              <Languages className="w-4 h-4 text-cyan-400" />
+              <Languages className="w-4 h-4 text-ganga-400" />
               <span>Language: {i18n?.language === 'hi' ? 'Hindi' : 'English'}</span>
             </button>
             <Link
               to="/account"
               onClick={() => setMenuOpen(false)}
-              className="text-xs text-cyan-400 hover:underline flex items-center gap-1"
+              className="text-xs text-ganga-400 hover:underline flex items-center gap-1"
             >
               <Award className="w-3.5 h-3.5" />
               <span>Quests & XP</span>

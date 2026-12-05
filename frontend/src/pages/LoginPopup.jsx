@@ -15,7 +15,7 @@ const LoginPopup = ({ onClose }) => {
         <p className="text-gray-600 mb-6">Sign in to save your progress and personalize your experience.</p>
         <div className="flex gap-3">
           <button
-            className="flex-1 px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700"
+            className="flex-1 px-4 py-2 rounded-lg bg-ganga-600 text-white font-semibold hover:bg-ganga-700"
             onClick={onClose}
           >
             Continue

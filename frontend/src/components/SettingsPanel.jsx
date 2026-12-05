@@ -215,7 +215,7 @@ const SettingsPanel = ({ onResetProgress, onResetLeaderboard }) => {
         </div>
       </div>
       <div className="mt-2">
-        <button className="px-3 py-1 text-sm rounded bg-blue-600 hover:bg-blue-500 text-white" onClick={playSample}>
+        <button className="px-3 py-1 text-sm rounded bg-ganga-600 hover:bg-ganga-500 text-white" onClick={playSample}>
           Play sample
         </button>
       </div>

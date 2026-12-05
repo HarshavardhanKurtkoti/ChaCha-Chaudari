@@ -23,7 +23,7 @@ const VoiceActivityBox = ({ active = false }) => {
                 {[...Array(5)].map((_, i) => (
                     <div
                         key={i}
-                        className="w-1.5 bg-gradient-to-t from-purple-400 to-blue-300 rounded-full animate-pulse"
+                        className="w-1.5 bg-gradient-to-t from-purple-400 to-ganga-300 rounded-full animate-pulse"
                         style={{
                             height: '16px',
                             animation: `voice-wave 0.8s ease-in-out infinite`,

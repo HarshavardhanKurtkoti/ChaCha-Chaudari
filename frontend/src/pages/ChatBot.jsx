@@ -894,9 +894,9 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 						<section className='right-panel'>
 							<div className='flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/8'>
 								<div className='flex items-center gap-3'>
-									<div className='w-9 h-9 rounded-xl bg-gradient-to-tr from-ganga-600 to-cyan-400 p-0.5 shadow-glow-cyan flex items-center justify-center shrink-0'>
+									<div className='w-9 h-9 rounded-xl bg-gradient-to-tr from-ganga-600 to-ganga-400 p-0.5 shadow-glow-cyan flex items-center justify-center shrink-0'>
 										<div className='w-full h-full bg-surface-950 rounded-[10px] flex items-center justify-center'>
-											<Sparkles className='w-4 h-4 text-cyan-300' />
+											<Sparkles className='w-4 h-4 text-ganga-300' />
 										</div>
 									</div>
 									<div>
@@ -917,11 +917,11 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 										<span className='hidden sm:inline'>{t('chat.newChat') || 'New Chat'}</span>
 									</button>
 									<button
-										className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${audio ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300 shadow-glow-cyan' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`}
+										className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${audio ? 'bg-ganga-500/15 border-ganga-500/40 text-ganga-300 shadow-glow-cyan' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`}
 										onClick={handleaudio}
 										title={audio ? 'Disable audio synthesis' : 'Enable audio synthesis'}
 									>
-										{audio ? (<><Volume2 className='w-3.5 h-3.5 text-cyan-400 animate-pulse' /><span className='hidden sm:inline'>Voice On</span></>) : (<><VolumeX className='w-3.5 h-3.5 text-slate-400' /><span className='hidden sm:inline'>Voice Off</span></>)}
+										{audio ? (<><Volume2 className='w-3.5 h-3.5 text-ganga-400 animate-pulse' /><span className='hidden sm:inline'>Voice On</span></>) : (<><VolumeX className='w-3.5 h-3.5 text-slate-400' /><span className='hidden sm:inline'>Voice Off</span></>)}
 									</button>
 								</div>
 							</div>
@@ -942,8 +942,8 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 														}}
 														className='group text-left p-3.5 rounded-xl bg-surface-900/70 hover:bg-surface-850 border border-white/8 hover:border-ganga-400/40 text-slate-300 hover:text-white transition-all shadow-sm flex flex-col justify-between min-h-[95px]'>
 														<div className='flex items-center justify-between w-full mb-1'>
-															<span className='text-[10px] font-mono text-cyan-400'>PROMPT 0{idx + 1}</span>
-															<span className='text-[10px] text-slate-500 group-hover:text-cyan-300 transition-colors'>Ask →</span>
+															<span className='text-[10px] font-mono text-ganga-400'>PROMPT 0{idx + 1}</span>
+															<span className='text-[10px] text-slate-500 group-hover:text-ganga-300 transition-colors'>Ask →</span>
 														</div>
 														<span className='text-xs font-medium leading-relaxed'>{phrase}</span>
 													</button>
@@ -953,7 +953,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 									) : (
 										chatHistory.map((chat, i) => (
 											<div key={i} className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'} w-full`}>
-												<div className={`rounded-2xl px-5 py-3.5 shadow-md max-w-[82%] text-sm ${chat.role === 'user' ? 'bg-gradient-to-r from-ganga-600 to-cyan-600 text-white font-medium ml-auto' : 'bg-surface-900/85 border border-white/8 text-slate-100 leading-relaxed'} mb-3.5`}>
+												<div className={`rounded-2xl px-5 py-3.5 shadow-md max-w-[82%] text-sm ${chat.role === 'user' ? 'bg-gradient-to-r from-ganga-600 to-ganga-600 text-white font-medium ml-auto' : 'bg-surface-900/85 border border-white/8 text-slate-100 leading-relaxed'} mb-3.5`}>
 													{chat.role === 'user' ? (
 														chat.content
 													) : (
@@ -969,7 +969,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 									)}
 									{pendingTTS && (
 										<div className='flex justify-start w-full'>
-											<div className='rounded-2xl px-4 py-2 shadow-sm text-sm bg-blue-700 text-white mb-3 flex items-center gap-3'>
+											<div className='rounded-2xl px-4 py-2 shadow-sm text-sm bg-ganga-700 text-white mb-3 flex items-center gap-3'>
 												<span>Audio ready</span>
 												<button
 													onClick={() => {
@@ -999,13 +999,13 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 									{/* Typing indicator bubble when assistant is thinking */}
 									{(state === 'waiting' || state === 'thinking') && (
 										<div className='flex justify-start w-full'>
-											<div className='rounded-2xl px-5 py-3 shadow-md max-w-[70%] text-sm bg-surface-900/90 border border-white/10 text-cyan-200 mb-3.5 flex items-center gap-3'>
+											<div className='rounded-2xl px-5 py-3 shadow-md max-w-[70%] text-sm bg-surface-900/90 border border-white/10 text-ganga-200 mb-3.5 flex items-center gap-3'>
 												<div className='flex items-center space-x-1.5'>
-													<span className='w-2 h-2 bg-cyan-400 rounded-full animate-bounce' style={{ animationDelay: '0ms' }} />
-													<span className='w-2 h-2 bg-cyan-400 rounded-full animate-bounce' style={{ animationDelay: '150ms' }} />
-													<span className='w-2 h-2 bg-cyan-400 rounded-full animate-bounce' style={{ animationDelay: '300ms' }} />
+													<span className='w-2 h-2 bg-ganga-400 rounded-full animate-bounce' style={{ animationDelay: '0ms' }} />
+													<span className='w-2 h-2 bg-ganga-400 rounded-full animate-bounce' style={{ animationDelay: '150ms' }} />
+													<span className='w-2 h-2 bg-ganga-400 rounded-full animate-bounce' style={{ animationDelay: '300ms' }} />
 												</div>
-												<span className='text-xs font-mono text-cyan-300/80'>{t('chat.thinking') || 'Chacha Chaudhary is thinking...'}</span>
+												<span className='text-xs font-mono text-ganga-300/80'>{t('chat.thinking') || 'Chacha Chaudhary is thinking...'}</span>
 											</div>
 										</div>
 									)}
@@ -1014,7 +1014,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 										<div className='flex justify-start w-full'>
 											<div className='rounded-2xl px-4 py-2 shadow-sm text-sm bg-gray-700 text-gray-100 mb-3 flex items-center gap-3'>
 												<span>{t('chat.continuePrompt')}</span>
-												<button className='px-2 py-1 bg-blue-600 hover:bg-blue-700 rounded text-white' onClick={() => { void continueAnswer(); }}>{t('chat.continue')}</button>
+												<button className='px-2 py-1 bg-ganga-600 hover:bg-ganga-700 rounded text-white' onClick={() => { void continueAnswer(); }}>{t('chat.continue')}</button>
 												<button className='px-2 py-1 bg-gray-600 hover:bg-gray-500 rounded' onClick={() => { setContinueHint(false); setContinueAppend(false); }}>{t('chat.dismiss')}</button>
 											</div>
 										</div>

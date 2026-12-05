@@ -115,7 +115,7 @@ export default function Navigation() {
           <div className="bento-card p-6 flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-mono">
               <span>Geodesic Distance</span>
-              <Compass className="w-4 h-4 text-cyan-400" />
+              <Compass className="w-4 h-4 text-ganga-400" />
             </div>
             <div className="my-4">
               {distance !== null ? (
@@ -178,7 +178,7 @@ export default function Navigation() {
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full gap-3 text-slate-400">
-                <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-ganga-400 border-t-transparent rounded-full animate-spin" />
                 <span className="text-xs font-mono">Acquiring Geodesic Signal...</span>
               </div>
             )}

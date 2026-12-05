@@ -26,7 +26,7 @@ const DEFAULT_RECOMMENDATIONS = [
     tag: 'River Connectivity',
     desc: 'Navigation locks and fish passes are being created at Farakka Barrage to enable Hilsa to swim upstream to spawn.',
     prompt: 'What are fish passes and how do they help Hilsa in Ganga?',
-    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+    badgeColor: 'bg-ganga-500/20 text-ganga-300 border-ganga-500/30',
   },
   {
     id: 4,
@@ -78,10 +78,10 @@ function CarouselsReco({ items = DEFAULT_RECOMMENDATIONS }) {
     >
       <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
         <div className="flex items-center gap-2">
-          <span className="text-cyan-400 font-bold text-sm tracking-wide uppercase">
+          <span className="text-ganga-400 font-bold text-sm tracking-wide uppercase">
             💡 Eco Highlight
           </span>
-          <span className={`text-xs px-2 py-0.5 rounded-full border ${current.badgeColor || 'border-cyan-500/30 text-cyan-300'}`}>
+          <span className={`text-xs px-2 py-0.5 rounded-full border ${current.badgeColor || 'border-ganga-500/30 text-ganga-300'}`}>
             {current.tag}
           </span>
         </div>
@@ -107,7 +107,7 @@ function CarouselsReco({ items = DEFAULT_RECOMMENDATIONS }) {
           <div className="mt-4 pt-2">
             <button
               onClick={() => handleAskChacha(current.prompt)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white transition-colors duration-150 shadow-sm"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-ganga-600/80 hover:bg-ganga-500 text-white transition-colors duration-150 shadow-sm"
               aria-label={`Ask Chacha about ${current.title}`}
             >
               <span>Ask Chacha</span>
@@ -124,7 +124,7 @@ function CarouselsReco({ items = DEFAULT_RECOMMENDATIONS }) {
               key={item.id || i}
               onClick={() => setIndex(i)}
               className={`h-1.5 rounded-full transition-all duration-200 ${
-                i === index ? 'w-5 bg-cyan-400' : 'w-1.5 bg-gray-600 hover:bg-gray-400'
+                i === index ? 'w-5 bg-ganga-400' : 'w-1.5 bg-gray-600 hover:bg-gray-400'
               }`}
               aria-label={`Go to slide ${i + 1}`}
             />

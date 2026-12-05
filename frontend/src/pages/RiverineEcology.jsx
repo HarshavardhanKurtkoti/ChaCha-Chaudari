@@ -5,7 +5,7 @@ import { useTranslation } from 'hooks/useTranslation';
 import { Waves, Droplets, Trees, ShieldAlert, Sparkles, Fish, Compass, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-function StatCard({ value, label, sublabel, accent = 'text-cyan-400' }) {
+function StatCard({ value, label, sublabel, accent = 'text-ganga-400' }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -41,7 +41,7 @@ function InfoCard({ icon: Icon, title, tag, children }) {
       <div>
         <div className="flex items-center justify-between mb-4">
           {Icon && (
-            <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 w-fit">
+            <div className="p-2.5 rounded-xl bg-ganga-500/10 border border-ganga-500/20 text-ganga-400 w-fit">
               <Icon className="w-5 h-5" />
             </div>
           )}
@@ -51,7 +51,7 @@ function InfoCard({ icon: Icon, title, tag, children }) {
             </span>
           )}
         </div>
-        <h3 className="text-lg sm:text-xl font-bold font-headline text-white mb-3 group-hover:text-cyan-300 transition-colors">
+        <h3 className="text-lg sm:text-xl font-bold font-headline text-white mb-3 group-hover:text-ganga-300 transition-colors">
           {title}
         </h3>
         <div className="text-slate-300 text-sm leading-relaxed space-y-3">
@@ -78,7 +78,7 @@ function RiverineEcology() {
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-emerald-600/10 blur-[150px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-cyan-600/10 blur-[150px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-ganga-600/10 blur-[150px]" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto space-y-12">
@@ -102,7 +102,7 @@ function RiverineEcology() {
             <StatCard value="1,086,000 km²" label="Basin Catchment Area" sublabel="India's largest river basin" accent="gradient-text-cyan" />
             <StatCard value="150+ Species" label="Freshwater Fish Species" sublabel="Including Golden Mahseer" accent="gradient-text-emerald" />
             <StatCard value="2,525 km" label="Main Stem River Length" sublabel="Origin to Bay of Bengal" accent="gradient-text-gold" />
-            <StatCard value="11 States" label="Complete Basin Reach" sublabel="43% of Indian population" accent="text-cyan-400" />
+            <StatCard value="11 States" label="Complete Basin Reach" sublabel="43% of Indian population" accent="text-ganga-400" />
           </div>
         </header>
 
@@ -110,12 +110,12 @@ function RiverineEcology() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl sm:text-2xl font-bold font-headline text-white flex items-center gap-2">
-              <Fish className="w-5 h-5 text-cyan-400" />
+              <Fish className="w-5 h-5 text-ganga-400" />
               <span>Flagship Riverine Species</span>
             </h2>
             <button
               onClick={() => navigate('/chat', { state: { initialPrompt: 'Tell me about all the aquatic animals in the Ganga river' } })}
-              className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-semibold"
+              className="text-xs text-ganga-400 hover:text-ganga-300 flex items-center gap-1 font-semibold"
             >
               <span>Ask Chacha about Wildlife</span>
               <ArrowRight className="w-3.5 h-3.5" />

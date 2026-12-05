@@ -23,7 +23,7 @@ const Welcome = () => {
             </h2>
             <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
           </div>
-          <span className="text-xs font-mono text-cyan-400">
+          <span className="text-xs font-mono text-ganga-400">
             Digital Ambassador • Namami Gange
           </span>
         </div>

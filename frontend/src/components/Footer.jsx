@@ -1,29 +1,12 @@
-import { useTranslation } from 'hooks/useTranslation';
+import { Link } from 'react-router-dom';
 
-const Footer = () => {
-  const { t } = useTranslation();
+export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-white py-8 border-t border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
-        <div className="mb-4 md:mb-0">
-          <p className="text-sm text-gray-400">
-            &copy; {new Date().getFullYear()} {t('nav.title')}. {t('footer.rights')}
-          </p>
-        </div>
-        <div className="flex space-x-6">
-          <a href="#" className="text-gray-400 hover:text-white transition-colors text-sm">
-            {t('footer.privacy')}
-          </a>
-          <a href="#" className="text-gray-400 hover:text-white transition-colors text-sm">
-            {t('footer.terms')}
-          </a>
-          <a href="#contact" className="text-gray-400 hover:text-white transition-colors text-sm">
-            {t('footer.contact')}
-          </a>
-        </div>
+    <footer className="bg-surface-950 border-t border-white/10 py-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap justify-between items-center gap-5">
+        <div><div className="font-semibold text-slate-100">SmartGanga</div><p className="text-xs text-slate-400 mt-1">An interactive river awareness experience.</p></div>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-5 text-sm text-slate-400"><Link to="/chat" className="hover:text-ganga-300">Ask Chacha</Link><Link to="/riverine_ecology" className="hover:text-ganga-300">Ecology</Link><Link to="/games" className="hover:text-ganga-300">Quests</Link><Link to="/account" className="hover:text-ganga-300">Account</Link></nav>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

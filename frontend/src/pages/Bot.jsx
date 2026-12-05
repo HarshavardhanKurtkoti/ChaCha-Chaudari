@@ -33,7 +33,7 @@ function ChachaModel({ isSpeaking }) {
 // 2D fallback component when WebGL fails or model loading encounters an issue
 function Fallback2DAvatar({ isSpeaking }) {
 	return (
-		<div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-blue-900/30 to-slate-900 p-4">
+		<div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-ganga-900/30 to-slate-900 p-4">
 			<img
 				src={isSpeaking ? '/assets/chacha-cahaudhary/Lspeaking-bg.png' : '/assets/chacha-cahaudhary/Lresting-bg.png'}
 				alt="Chacha Chaudhary"
@@ -42,7 +42,7 @@ function Fallback2DAvatar({ isSpeaking }) {
 					e.target.src = '/assets/chacha-cahaudhary/chacha.webp';
 				}}
 			/>
-			<span className="text-xs text-blue-300/80 mt-2 font-medium">Chacha Chaudhary</span>
+			<span className="text-xs text-ganga-300/80 mt-2 font-medium">Chacha Chaudhary</span>
 		</div>
 	);
 }

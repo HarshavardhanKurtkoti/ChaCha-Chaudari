@@ -153,17 +153,17 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
   if (!CLIENT_ID) {
     return (
       <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-md md:max-w-lg border border-gray-200 p-6">
+        <div className="bg-surface-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-md md:max-w-lg border border-white/10 p-6">
           <h2 className="text-xl font-bold text-rose-700 mb-3">Google Sign-in is not configured</h2>
-          <p className="text-sm text-gray-700 mb-2">Missing Vite environment variable <code className="bg-gray-100 px-1 rounded">VITE_GOOGLE_CLIENT_ID</code>.</p>
-          <ol className="list-decimal list-inside text-sm text-gray-700 space-y-1">
-            <li>Create or edit <code className="bg-gray-100 px-1 rounded">frontend/.env.local</code>.</li>
-            <li>Add: <code className="bg-gray-100 px-1 rounded break-all">VITE_GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com</code></li>
-            <li>Ensure Authorized JavaScript origin includes <code className="bg-gray-100 px-1 rounded">{currentOrigin}</code> in Google Cloud Console.</li>
+          <p className="text-sm text-slate-300 mb-2">Missing Vite environment variable <code className="bg-surface-800 px-1 rounded">VITE_GOOGLE_CLIENT_ID</code>.</p>
+          <ol className="list-decimal list-inside text-sm text-slate-300 space-y-1">
+            <li>Create or edit <code className="bg-surface-800 px-1 rounded">frontend/.env.local</code>.</li>
+            <li>Add: <code className="bg-surface-800 px-1 rounded break-all">VITE_GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com</code></li>
+            <li>Ensure Authorized JavaScript origin includes <code className="bg-surface-800 px-1 rounded">{currentOrigin}</code> in Google Cloud Console.</li>
             <li>Restart the Vite dev server to apply env changes.</li>
           </ol>
           <div className="mt-4 flex justify-end">
-            <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Close</button>
+            <button onClick={onClose} className="px-4 py-2 bg-surface-800 text-slate-300 rounded-lg hover:bg-gray-300 text-sm">Close</button>
           </div>
         </div>
       </div>
@@ -173,26 +173,26 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
   return (
   <GoogleOAuthProvider clientId={CLIENT_ID}>
       <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-md md:max-w-lg border border-gray-200">
+        <div className="bg-surface-900 text-slate-100 rounded-2xl shadow-2xl w-full max-w-md md:max-w-lg border border-white/10">
           <div className="p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-blue-900 mb-4 text-center">{isSignup ? 'Create an Account' : 'Welcome Back'}</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-ganga-300 mb-4 text-center">{isSignup ? 'Create an Account' : 'Welcome Back'}</h2>
             <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
             {isSignup && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-slate-300 mb-1">Name</label>
                 <input
                   type="text"
                   placeholder="Your Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                  className="w-full px-4 py-2 border border-white/15 bg-surface-950 text-white rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                   required
                 />
               </div>
             )}
             {isSignup && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                <label className="block text-sm font-medium text-slate-300 mb-1">Age</label>
                 <input
                   type="number"
                   min="1"
@@ -200,31 +200,31 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
                   placeholder="Your Age"
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                  className="w-full px-4 py-2 border border-white/15 bg-surface-950 text-white rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                   required
                 />
-                <p className="mt-1 text-xs text-gray-500">We’ll use age to tailor games and chat difficulty.</p>
+                <p className="mt-1 text-xs text-slate-400">We’ll use age to tailor games and chat difficulty.</p>
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Email</label>
               <input
                 type="email"
                 placeholder="Your Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                className="w-full px-4 py-2 border border-white/15 bg-surface-950 text-white rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Password</label>
               <input
                 type="password"
                 placeholder="Your Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                className="w-full px-4 py-2 border border-white/15 bg-surface-950 text-white rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                 required
               />
               {isSignup && (
@@ -235,7 +235,7 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
               <button
                 type="button"
                 onClick={() => setIsSignup(!isSignup)}
-                className="text-blue-600 hover:text-blue-800 text-sm underline"
+                className="text-ganga-600 hover:text-ganga-800 text-sm underline"
               >
                 {isSignup ? 'Already have an account? Log In' : 'Don’t have an account? Sign Up'}
               </button>
@@ -243,13 +243,13 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm"
+                  className="px-4 py-2 bg-surface-800 text-slate-300 rounded-lg hover:bg-gray-300 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                  className="px-4 py-2 bg-ganga-600 text-white rounded-lg hover:bg-ganga-700 text-sm"
                 >
                   {isSignup ? 'Sign Up' : 'Log In'}
                 </button>
@@ -260,18 +260,18 @@ const LoginSignupModal = ({ isOpen, onClose, onAuthenticate }) => {
             {!originOk ? (
               <div className="rounded-md border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900">
                 <div className="font-semibold mb-2">Google Sign-in blocked by origin</div>
-                <div className="mb-2">The current page origin <code className="bg-gray-100 px-1 rounded">{currentOrigin}</code> is not authorized for this OAuth client.</div>
+                <div className="mb-2">The current page origin <code className="bg-surface-800 px-1 rounded">{currentOrigin}</code> is not authorized for this OAuth client.</div>
                 <div className="mb-2">To fix this, open the Google Cloud Console → APIs &amp; Services → Credentials, edit the OAuth Client ID, and add the origin below to <strong>Authorized JavaScript origins</strong>:</div>
                 <div className="flex items-center gap-2 mb-2">
-                  <code className="bg-gray-100 px-2 py-1 rounded">{currentOrigin}</code>
+                  <code className="bg-surface-800 px-2 py-1 rounded">{currentOrigin}</code>
                   <button onClick={() => navigator.clipboard?.writeText(currentOrigin)} className="px-2 py-1 bg-gray-800 text-white rounded text-xs">Copy</button>
                 </div>
                 <div className="mb-2">Also ensure this Client ID is the same one used in your app:</div>
                 <div className="flex items-center gap-2">
-                  <code className="bg-gray-100 px-2 py-1 rounded break-all">{CLIENT_ID}</code>
+                  <code className="bg-surface-800 px-2 py-1 rounded break-all">{CLIENT_ID}</code>
                   <button onClick={() => navigator.clipboard?.writeText(CLIENT_ID)} className="px-2 py-1 bg-gray-800 text-white rounded text-xs">Copy</button>
                 </div>
-                <div className="mt-3 text-xs text-gray-700">After updating, wait a few minutes and reload the page. One Tap is disabled in dev to prevent the 403.</div>
+                <div className="mt-3 text-xs text-slate-300">After updating, wait a few minutes and reload the page. One Tap is disabled in dev to prevent the 403.</div>
               </div>
             ) : (
               <GoogleLogin
@@ -354,7 +354,7 @@ function PasswordMeter({ password }) {
       <div className="h-2 w-full bg-gray-200 rounded">
         <div className={`h-2 ${color} rounded`} style={{ width: `${percent}%` }} />
       </div>
-      <div className="text-xs text-gray-600 mt-1">Strength: {s.label}</div>
+      <div className="text-xs text-slate-400 mt-1">Strength: {s.label}</div>
     </div>
   );
 }

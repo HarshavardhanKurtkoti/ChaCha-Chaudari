@@ -52,7 +52,7 @@ function WarRoom_museum() {
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/10 blur-[150px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-cyan-600/10 blur-[150px]" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-ganga-600/10 blur-[150px]" />
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto space-y-12">
@@ -81,13 +81,13 @@ function WarRoom_museum() {
             <TiltCard key={idx} className="bento-card group flex flex-col justify-between overflow-hidden p-1">
               <div className="relative w-full h-48 rounded-[20px] overflow-hidden">
                 <ImageWithSkeleton src={exhibit.src} alt={exhibit.alt} />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-surface-950/80 backdrop-blur-md text-[11px] font-mono text-cyan-300 border border-white/10">
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-surface-950/80 backdrop-blur-md text-[11px] font-mono text-ganga-300 border border-white/10">
                   {exhibit.tag}
                 </span>
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-bold font-headline text-white mb-2 group-hover:text-cyan-300 transition-colors">
+                  <h3 className="text-lg font-bold font-headline text-white mb-2 group-hover:text-ganga-300 transition-colors">
                     {exhibit.title}
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
@@ -139,7 +139,7 @@ function WarRoom_museum() {
           {/* Right Schedule / Timings Card */}
           <div className="md:col-span-5 bento-card p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ganga-400 mb-2">
                 <Clock className="w-4 h-4" />
                 <span>Visitor Schedule & Centers</span>
               </div>
@@ -167,7 +167,7 @@ function WarRoom_museum() {
             </div>
 
             <div className="pt-4 flex items-center gap-2 text-xs text-slate-400">
-              <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+              <MapPin className="w-3.5 h-3.5 text-ganga-400" />
               <span>Free admission for students and educational tours</span>
             </div>
           </div>

@@ -21,8 +21,8 @@ const saveProgress = (p) => localStorage.setItem(STORAGE_KEY, JSON.stringify(p))
 
 const badgeRules = [
   { id: 'seedling', label: 'Ganga Seedling', threshold: 25, color: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' },
-  { id: 'streamkeeper', label: 'Stream Keeper', threshold: 75, color: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' },
-  { id: 'river-guardian', label: 'River Guardian', threshold: 150, color: 'bg-blue-500/15 text-blue-300 border-blue-500/40' },
+  { id: 'streamkeeper', label: 'Stream Keeper', threshold: 75, color: 'bg-ganga-500/15 text-ganga-300 border-ganga-500/40' },
+  { id: 'river-guardian', label: 'River Guardian', threshold: 150, color: 'bg-ganga-500/15 text-ganga-300 border-ganga-500/40' },
   { id: 'river-champion', label: 'River Champion', threshold: 300, color: 'bg-purple-500/15 text-purple-300 border-purple-500/40' },
   { id: 'river-legend', label: 'River Legend', threshold: 600, color: 'bg-amber-500/15 text-amber-300 border-amber-500/40' },
   { id: 'river-hero', label: 'River Hero', threshold: 1200, color: 'bg-rose-500/15 text-rose-300 border-rose-500/40' },
@@ -86,7 +86,7 @@ function QuizGame({ onScore }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between text-xs font-mono text-slate-400 pb-2 border-b border-white/8">
         <span>Question {index + 1} of {QUIZ.length}</span>
-        <span className="text-cyan-400 font-bold">XP Earned: {score}</span>
+        <span className="text-ganga-400 font-bold">XP Earned: {score}</span>
       </div>
 
       <h3 className="text-lg sm:text-xl font-bold font-headline text-white leading-snug">
@@ -118,11 +118,11 @@ function QuizGame({ onScore }) {
       </div>
 
       {selected !== null && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-xs text-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-xl bg-ganga-950/40 border border-ganga-500/30 text-xs text-ganga-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p><b>Eco Fact:</b> {current.fact}</p>
           <button
             onClick={handleNext}
-            className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0 self-end sm:self-auto"
+            className="px-4 py-2 rounded-lg bg-ganga-500 hover:bg-ganga-400 text-slate-950 font-bold text-xs shrink-0 self-end sm:self-auto"
           >
             {index + 1 < QUIZ.length ? 'Next Question →' : 'Finish Quiz →'}
           </button>
@@ -198,7 +198,7 @@ function TrashSort({ onScore }) {
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         {[
           { bin: 'Organic', color: 'from-emerald-600 to-green-700', label: '🌱 Organic Composting' },
-          { bin: 'Recycle', color: 'from-blue-600 to-cyan-700', label: '♻️ Dry Recyclables' },
+          { bin: 'Recycle', color: 'from-ganga-600 to-ganga-700', label: '♻️ Dry Recyclables' },
           { bin: 'Hazard', color: 'from-rose-600 to-red-700', label: '⚠️ Toxic / Hazardous' },
         ].map((item) => (
           <button
@@ -280,12 +280,12 @@ function RiverCleanup({ onScore }) {
   if (finished) {
     return (
       <div className="p-8 text-center flex flex-col items-center justify-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-cyan-500/20 flex items-center justify-center text-3xl">
+        <div className="w-16 h-16 rounded-full bg-ganga-500/20 flex items-center justify-center text-3xl">
           🌊
         </div>
         <h3 className="text-3xl font-extrabold font-headline gradient-text-cyan">Cleanup Mission Completed!</h3>
         <p className="text-slate-300 text-sm">
-          You rescued the stream and gained <span className="font-bold text-cyan-400 font-mono text-lg">{score}</span> XP!
+          You rescued the stream and gained <span className="font-bold text-ganga-400 font-mono text-lg">{score}</span> XP!
         </p>
       </div>
     );
@@ -293,7 +293,7 @@ function RiverCleanup({ onScore }) {
 
   return (
     <div className="relative h-96 rounded-2xl overflow-hidden bg-gradient-to-b from-surface-900 to-ganga-950 border border-ganga-500/30 shadow-inner select-none">
-      <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-surface-950/80 backdrop-blur-md text-xs font-mono text-cyan-300 border border-white/10">
+      <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-surface-950/80 backdrop-blur-md text-xs font-mono text-ganga-300 border border-white/10">
         Time Left: {timeLeft}s
       </div>
       <div className="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-surface-950/80 backdrop-blur-md text-xs font-mono text-emerald-400 border border-white/10">
@@ -356,7 +356,7 @@ export default function Games() {
         {/* Header Banner */}
         <header className="rounded-3xl glass-panel p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-cyan-400 p-0.5 shadow-glow-emerald shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-ganga-400 p-0.5 shadow-glow-emerald shrink-0">
               <div className="w-full h-full bg-surface-950 rounded-[14px] flex items-center justify-center">
                 <Gamepad2 className="w-7 h-7 text-emerald-400" />
               </div>
@@ -378,7 +378,7 @@ export default function Games() {
                 {progress.streak || 0} <Flame className="w-5 h-5 text-amber-400 animate-pulse" />
               </span>
             </div>
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex flex-col items-center justify-center shadow-lg font-mono text-white">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-ganga-600 flex flex-col items-center justify-center shadow-lg font-mono text-white">
               <span className="text-xl font-bold">{progress.points}</span>
               <span className="text-[9px] uppercase tracking-wider opacity-80">XP</span>
             </div>
@@ -420,7 +420,7 @@ export default function Games() {
                       title="River Cleanup"
                       desc="Collect stream plastic before it reaches the sea"
                       icon="🌊"
-                      color="from-blue-600/30 to-cyan-600/30"
+                      color="from-ganga-600/30 to-ganga-600/30"
                       onClick={() => setActiveGame('cleanup')}
                     />
                   </div>
@@ -429,7 +429,7 @@ export default function Games() {
                 <div>
                   <div className="flex items-center justify-between pb-4 mb-6 border-b border-white/8">
                     <h3 className="text-lg font-bold font-headline text-white flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-cyan-400" />
+                      <Sparkles className="w-4 h-4 text-ganga-400" />
                       <span>{activeGame === 'quiz' ? 'Ecology Quiz' : activeGame === 'trash' ? 'Waste Sorter' : 'River Cleanup Action'}</span>
                     </h3>
                     <button
@@ -515,10 +515,10 @@ function GameCard({ title, desc, icon, color, onClick }) {
         {icon}
       </div>
       <div>
-        <h4 className="font-bold font-headline text-white group-hover:text-cyan-300 transition-colors">{title}</h4>
+        <h4 className="font-bold font-headline text-white group-hover:text-ganga-300 transition-colors">{title}</h4>
         <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{desc}</p>
       </div>
-      <span className="text-xs font-mono text-cyan-400 mt-3 flex items-center gap-1 group-hover:underline">
+      <span className="text-xs font-mono text-ganga-400 mt-3 flex items-center gap-1 group-hover:underline">
         Play Mission →
       </span>
     </motion.button>

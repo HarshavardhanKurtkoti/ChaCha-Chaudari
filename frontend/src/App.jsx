@@ -93,8 +93,8 @@ const App = () => {
 							withNormalizeCSS
 							theme={{
 								colorScheme: 'dark',
-								fontFamily: 'Poppins, sans-serif',
-								headings: { fontFamily: 'Greycliff CF, sans-serif' }
+								fontFamily: 'Geist, Inter, sans-serif',
+								headings: { fontFamily: 'Geist, Inter, sans-serif' }
 							}}>
 								<AuthContext.Consumer>
 									{() => (

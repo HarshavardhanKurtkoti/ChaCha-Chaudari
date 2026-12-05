@@ -27,7 +27,7 @@ const AgePromptModal = ({ isOpen, defaultName, defaultAvatar, onSave, onCancel }
     <div className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-md border border-gray-200">
         <div className="p-6 md:p-8">
-          <h3 className="text-xl md:text-2xl font-extrabold text-blue-900 mb-4 text-center">Tell us your name and age</h3>
+          <h3 className="text-xl md:text-2xl font-extrabold text-ganga-900 mb-4 text-center">Tell us your name and age</h3>
           <p className="text-sm text-gray-600 mb-4 text-center">We use this to tailor the experience (kid/teen/adult) and personalize chat.</p>
           {defaultAvatar && (
             <div className="flex justify-center mb-4">
@@ -43,7 +43,7 @@ const AgePromptModal = ({ isOpen, defaultName, defaultAvatar, onSave, onCancel }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                 required
               />
             </div>
@@ -56,13 +56,13 @@ const AgePromptModal = ({ isOpen, defaultName, defaultAvatar, onSave, onCancel }
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="Your age"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-base"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-ganga-500 focus:outline-none text-base"
                 required
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">Cancel</button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">Save</button>
+              <button type="submit" className="px-4 py-2 bg-ganga-600 text-white rounded-lg hover:bg-ganga-700 text-sm">Save</button>
             </div>
           </form>
         </div>
