@@ -42,12 +42,12 @@ const Chat = () => {
         <Suspense
           fallback={
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-400">
-              <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-2 border-ganga-400 border-t-transparent rounded-full animate-spin" />
               <span className="text-xs font-mono">Initializing Chacha Intelligence...</span>
             </div>
           }
         >
-          <ChatBot initialPrompt={location.state?.initialPrompt} />
+          <ChatBot initialPrompt={location.state?.initialPrompt || location.state?.prefill} />
         </Suspense>
       </div>
     </section>

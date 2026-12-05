@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, Component } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import PropTypes from 'prop-types';
@@ -30,26 +30,17 @@ function ChachaModel({ isSpeaking }) {
 	);
 }
 
-// 2D fallback component when WebGL fails or model loading encounters an issue
-function Fallback2DAvatar({ isSpeaking }) {
-	return (
-		<div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-blue-900/30 to-slate-900 p-4">
-			<img
-				src={isSpeaking ? '/assets/chacha-cahaudhary/Lspeaking-bg.png' : '/assets/chacha-cahaudhary/Lresting-bg.png'}
-				alt="Chacha Chaudhary"
-				className={`max-h-[80%] max-w-[80%] object-contain drop-shadow-xl transition-transform duration-300 ${isSpeaking ? 'scale-105' : 'scale-100'}`}
-				onError={(e) => {
-					e.target.src = '/assets/chacha-cahaudhary/chacha.webp';
-				}}
-			/>
-			<span className="text-xs text-blue-300/80 mt-2 font-medium">Chacha Chaudhary</span>
-		</div>
-	);
+// Keep the rest of the experience usable if the device cannot render 3D.
+function AvatarUnavailable() {
+	return <div className="w-full h-full flex items-center justify-center p-4 text-center text-sm text-slate-400" role="status">3D guide unavailable on this device.</div>;
 }
 
-Fallback2DAvatar.propTypes = {
-	isSpeaking: PropTypes.bool,
-};
+class AvatarErrorBoundary extends Component {
+	state = { failed: false };
+	static getDerivedStateFromError() { return { failed: true }; }
+	render() { return this.state.failed ? <AvatarUnavailable /> : this.props.children; }
+}
+AvatarErrorBoundary.propTypes = { children: PropTypes.node };
 
 export function ChachaCanvas({ isSpeaking = false }) {
 	const [hasWebGl, setHasWebGl] = useState(true);
@@ -58,7 +49,7 @@ export function ChachaCanvas({ isSpeaking = false }) {
 	useEffect(() => {
 		try {
 			const canvas = document.createElement('canvas');
-			const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+			const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
 			if (!gl) setHasWebGl(false);
 		} catch {
 			setHasWebGl(false);
@@ -66,12 +57,14 @@ export function ChachaCanvas({ isSpeaking = false }) {
 	}, []);
 
 	if (!hasWebGl || webGlError) {
-		return <Fallback2DAvatar isSpeaking={isSpeaking} />;
+		return <AvatarUnavailable />;
 	}
 
 	return (
 		<div style={{ width: '100%', height: '100%', position: 'relative' }}>
+			<AvatarErrorBoundary>
 			<Canvas
+				fallback={<AvatarUnavailable />}
 				camera={{ position: [0, 2, 8], fov: 40 }}
 				style={{ width: '100%', height: '100%' }}
 				onCreated={({ gl }) => {
@@ -84,8 +77,9 @@ export function ChachaCanvas({ isSpeaking = false }) {
 				<Suspense fallback={null}>
 					<ChachaModel isSpeaking={isSpeaking} />
 				</Suspense>
-				<OrbitControls enablePan={true} enableZoom={true} />
+				<OrbitControls enablePan={false} enableZoom={true} />
 			</Canvas>
+			</AvatarErrorBoundary>
 		</div>
 	);
 }
@@ -94,7 +88,7 @@ const Bot = () => {
 	const [isSpeaking] = useState(false);
 
 	return (
-		<div style={{ width: '100%', height: '100%', borderRadius: '24px', overflow: 'hidden', background: '#fff' }}>
+		<div style={{ width: '100%', height: '100%', borderRadius: '24px', overflow: 'hidden', background: 'transparent' }}>
 			<ChachaCanvas isSpeaking={isSpeaking} />
 		</div>
 	);

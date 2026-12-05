@@ -50,7 +50,7 @@ const PlayerNamePrompt = ({ onChange }) => {
         <h4 className="font-semibold text-gray-100 font-headline">Player Name</h4>
         <button 
           onClick={useAccountName}
-          className="text-xs text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1.5 px-2 py-1 rounded hover:bg-blue-400/10"
+          className="text-xs text-ganga-400 hover:text-ganga-300 transition-colors flex items-center gap-1.5 px-2 py-1 rounded hover:bg-ganga-400/10"
           title="Use your logged-in account name"
         >
           <FaUser size={10} />

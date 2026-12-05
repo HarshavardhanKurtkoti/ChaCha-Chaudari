@@ -20,7 +20,7 @@ import { AuthProvider, AuthContext } from 'context/AuthContext';
 const App = () => {
 	const [botState, setBotState] = useState('idle');
 	const [showModal, setShowModal] = useState(false);
-	const [showLoginSignupModal, setShowLoginSignupModal] = useState(false);
+
 
 	// Do NOT auto-open the login/signup modal on initial load.
 	// The welcome flow (pages/Greeting.jsx) decides when to open it
@@ -64,12 +64,8 @@ const App = () => {
 			body: JSON.stringify(details),
 		});
 		const data = await response.json();
-		if (response.ok) {
-			localStorage.setItem('userToken', data.token);
-			setShowLoginSignupModal(false);
-		} else {
-			alert(data.error || 'Failed to authenticate');
-		}
+		if (!response.ok || !data.token) throw new Error(data.error || 'Unable to sign in. Please retry.');
+		return data;
 	};
 
 	const token = AuthorizationToken;
@@ -93,8 +89,8 @@ const App = () => {
 							withNormalizeCSS
 							theme={{
 								colorScheme: 'dark',
-								fontFamily: 'Poppins, sans-serif',
-								headings: { fontFamily: 'Greycliff CF, sans-serif' }
+								fontFamily: 'Geist, Inter, sans-serif',
+								headings: { fontFamily: 'Geist, Inter, sans-serif' }
 							}}>
 								<AuthContext.Consumer>
 									{() => (
@@ -116,11 +112,7 @@ const App = () => {
 									/>
 								</Suspense>
 								<Suspense fallback={null}>
-									<LoginSignupModal
-										isOpen={showLoginSignupModal}
-										onClose={() => setShowLoginSignupModal(false)}
-										onAuthenticate={handleLoginSignup}
-									/>
+									<AuthContext.Consumer>{auth => <LoginSignupModal isOpen={auth.showLoginModal} onClose={auth.closeLoginModal} onAuthenticate={async (details, signup) => { const data = await handleLoginSignup(details, signup); auth.login(data.token, { name: details.name || data.name || details.email.split('@')[0], email: details.email, age: details.age ?? null }); }} />}</AuthContext.Consumer>
 								</Suspense>
 						</MantineProvider>
 					</BotStateContext.Provider>

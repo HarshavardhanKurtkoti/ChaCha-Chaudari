@@ -1,4 +1,5 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'hooks/useTranslation';
@@ -52,7 +53,7 @@ function WarRoom_museum() {
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/10 blur-[150px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-cyan-600/10 blur-[150px]" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-ganga-600/10 blur-[150px]" />
       </div>
 
       <div className="relative z-10 max-w-6xl mx-auto space-y-12">
@@ -61,17 +62,17 @@ function WarRoom_museum() {
           variants={container}
           initial="hidden"
           animate="show"
-          className="text-center max-w-3xl mx-auto space-y-4"
+          className="max-w-none space-y-4 border-b border-white/10 pb-8"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">
-            <Landmark className="w-3.5 h-3.5 text-purple-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ganga-500/10 border border-ganga-500/20 text-ganga-300 text-xs font-mono">
+            <Landmark className="w-3.5 h-3.5 text-ganga-400" />
             <span>Chandi Ghat, Haridwar • NMCG & WII</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold font-headline tracking-tight text-white">
-            River Basin War Room & Ganga Museum
+          <h1 className="text-5xl sm:text-6xl font-semibold font-headline tracking-tight text-white">
+            Explore the river’s story.
           </h1>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            A state-of-the-art interactive memorial and education center created by the National Mission for Clean Ganga in collaboration with the Wildlife Institute of India, Dehradun.
+            A digital introduction to the Ganga Museum: its heritage, wildlife and conservation efforts. Choose a gallery to learn more with Chacha.
           </p>
         </motion.div>
 
@@ -81,18 +82,19 @@ function WarRoom_museum() {
             <TiltCard key={idx} className="bento-card group flex flex-col justify-between overflow-hidden p-1">
               <div className="relative w-full h-48 rounded-[20px] overflow-hidden">
                 <ImageWithSkeleton src={exhibit.src} alt={exhibit.alt} />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-surface-950/80 backdrop-blur-md text-[11px] font-mono text-cyan-300 border border-white/10">
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-surface-950/80 backdrop-blur-md text-[11px] font-mono text-ganga-300 border border-white/10">
                   {exhibit.tag}
                 </span>
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-bold font-headline text-white mb-2 group-hover:text-cyan-300 transition-colors">
+                  <h3 className="text-lg font-bold font-headline text-white mb-2 group-hover:text-ganga-300 transition-colors">
                     {exhibit.title}
                   </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-300 leading-relaxed">
                     {exhibit.desc}
                   </p>
+                  <Link to="/chat" state={{initialPrompt: "Tell me more about " + exhibit.title}} className="quiet-link mt-5">Explore with Chacha →</Link>
                 </div>
               </div>
             </TiltCard>
@@ -104,7 +106,7 @@ function WarRoom_museum() {
           {/* Left Info Card */}
           <div className="md:col-span-7 bento-card p-6 sm:p-8 space-y-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-purple-400 mb-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ganga-400 mb-2">
                 <Sparkles className="w-4 h-4" />
                 <span>Mission & Institutional History</span>
               </div>
@@ -139,7 +141,7 @@ function WarRoom_museum() {
           {/* Right Schedule / Timings Card */}
           <div className="md:col-span-5 bento-card p-6 sm:p-8 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400 mb-2">
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-ganga-400 mb-2">
                 <Clock className="w-4 h-4" />
                 <span>Visitor Schedule & Centers</span>
               </div>
@@ -151,24 +153,10 @@ function WarRoom_museum() {
               </p>
             </div>
 
-            <div className="rounded-xl overflow-hidden border border-white/10 bg-surface-950/60 text-xs">
-              <div className="flex items-center justify-between p-3 border-b border-white/8 font-mono font-semibold text-slate-300 bg-white/5">
-                <span>Days</span>
-                <span>Operational Hours</span>
-              </div>
-              <div className="p-3 flex items-center justify-between border-b border-white/5">
-                <span className="text-slate-200">Monday – Saturday</span>
-                <span className="text-emerald-400 font-mono font-bold">10:00 AM – 5:00 PM</span>
-              </div>
-              <div className="p-3 flex items-center justify-between bg-white/[0.02]">
-                <span className="text-slate-200">Sunday</span>
-                <span className="text-rose-400 font-mono">Weekly Maintenance</span>
-              </div>
-            </div>
-
+            <p className="text-sm text-slate-300 border-t border-white/10 pt-4">Planning an in-person visit? Confirm current opening hours and access arrangements with the museum before travelling.</p>
             <div className="pt-4 flex items-center gap-2 text-xs text-slate-400">
-              <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Free admission for students and educational tours</span>
+              <MapPin className="w-3.5 h-3.5 text-ganga-400" />
+              <span>Chandi Ghat, Haridwar</span>
             </div>
           </div>
         </div>

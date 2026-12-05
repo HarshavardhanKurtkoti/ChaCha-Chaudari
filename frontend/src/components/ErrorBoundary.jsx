@@ -50,7 +50,7 @@ class ErrorBoundary extends React.Component {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 onClick={this.handleReset}
-                className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm transition-colors shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-ganga-600 hover:bg-ganga-500 text-white font-semibold text-sm transition-colors shadow-md"
               >
                 Try Again
               </button>

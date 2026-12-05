@@ -14,7 +14,7 @@ export function RouteSkeleton() {
 					<div className="flex items-center gap-3">
 						<div className="hidden sm:block h-8 w-24 rounded-full bg-white/5 border border-white/10" />
 						<div className="hidden sm:block h-8 w-24 rounded-full bg-white/5 border border-white/10" />
-						<div className="h-9 w-28 rounded-full bg-cyan-500/20 border border-cyan-500/30" />
+						<div className="h-9 w-28 rounded-full bg-ganga-500/20 border border-ganga-500/30" />
 					</div>
 				</div>
 
@@ -26,7 +26,7 @@ export function RouteSkeleton() {
 						<div className="h-4 w-full rounded-lg bg-white/10 pt-2" />
 						<div className="h-4 w-4/5 rounded-lg bg-white/10" />
 						<div className="flex gap-4 pt-4">
-							<div className="h-12 w-36 rounded-xl bg-gradient-to-r from-ganga-600/40 to-cyan-600/40 border border-cyan-400/20" />
+							<div className="h-12 w-36 rounded-xl bg-gradient-to-r from-ganga-600/40 to-ganga-600/40 border border-ganga-400/20" />
 							<div className="h-12 w-36 rounded-xl bg-white/5 border border-white/10" />
 						</div>
 					</div>

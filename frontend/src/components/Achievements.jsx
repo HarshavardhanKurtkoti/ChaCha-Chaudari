@@ -59,12 +59,12 @@ const Achievements = ({ unlockedIds = [], title = 'Achievements & Badges', showS
             </p>
           </div>
           <div className="sm:text-right">
-            <span className="text-2xl font-black text-cyan-400">
+            <span className="text-2xl font-black text-ganga-400">
               {unlockedCount} / {total}
             </span>
             <div className="w-36 h-2 bg-slate-700 rounded-full mt-1.5 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500"
+                className="h-full bg-gradient-to-r from-ganga-500 to-emerald-400 transition-all duration-500"
                 style={{ width: `${percent}%` }}
               />
             </div>
@@ -81,13 +81,13 @@ const Achievements = ({ unlockedIds = [], title = 'Achievements & Badges', showS
               key={item.id}
               className={`flex items-start gap-3.5 p-3.5 rounded-xl border transition-all duration-200 ${
                 isUnlocked
-                  ? 'bg-slate-800/80 border-cyan-500/40 shadow-sm shadow-cyan-500/10'
+                  ? 'bg-slate-800/80 border-ganga-500/40 shadow-sm shadow-ganga-500/10'
                   : 'bg-slate-800/20 border-slate-700/40 opacity-50 grayscale'
               }`}
             >
               <div
                 className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-2xl ${
-                  isUnlocked ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-700/40 text-slate-500'
+                  isUnlocked ? 'bg-ganga-500/20 text-ganga-300' : 'bg-slate-700/40 text-slate-500'
                 }`}
                 aria-hidden="true"
               >
