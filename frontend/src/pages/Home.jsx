@@ -1,6 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, MessageSquare, Compass, Waves, Landmark, Gamepad2, Mic, Globe, Box, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, MessageSquare, Compass, Waves, Landmark, Gamepad2, Mic, Globe, ChevronDown } from 'lucide-react';
 import CarouselsReco from 'components/CarouselsReco';
 const Bot = lazy(() => import('./Bot'));
 
@@ -14,7 +14,6 @@ const prompts = ['Why is the Ganga important?', 'Tell me about river dolphins', 
 export default function Home() {
   const navigate = useNavigate();
   const [question, setQuestion] = useState('');
-  const [interactive, setInteractive] = useState(false);
   const launch = (initialPrompt = '') => navigate('/chat', { state: { initialPrompt } });
   return (
     <div className="experience-home min-h-screen bg-surface-950 text-slate-100">
@@ -38,9 +37,9 @@ export default function Home() {
             <div className="stage-top"><span className="portfolio-kicker">01 / YOUR GUIDE</span><span className="stage-label"><Globe size={14}/> EN / हिन्दी</span></div>
             <div className="stage-scene">
               <div className="stage-orbit orbit-one"/><div className="stage-orbit orbit-two"/><div className="stage-orbit orbit-three"/>
-              {interactive ? <Suspense fallback={<div className="stage-loading">Loading 3D guide…</div>}><Bot /></Suspense> : <div className="stage-portrait"><img src="/assets/images/chacha-chaudhary.png" alt="Chacha Chaudhary"/><span className="stage-spark">✦</span></div>}
+              <Suspense fallback={<div className="stage-loading" role="status">Loading 3D guide…</div>}><Bot /></Suspense>
             </div>
-            <div className="stage-bottom"><div><span className="portfolio-kicker">MEET YOUR COMPANION</span><h2>Chacha Chaudhary</h2><p>Text and voice conversations</p></div><button className="stage-toggle" onClick={()=>setInteractive(v=>!v)} aria-pressed={interactive}><Box size={17}/>{interactive?'2D view':'Explore in 3D'}</button></div>
+            <div className="stage-bottom"><div><span className="portfolio-kicker">MEET YOUR COMPANION</span><h2>Chacha Chaudhary</h2><p>Text and voice conversations</p></div><span className="stage-label">Drag to rotate</span></div>
           </div>
           <div className="hero-foot"><span><span className="status-light"/> Explore at your own pace</span><span>CONVERSATION · DISCOVERY · LEARNING</span></div>
         </div>

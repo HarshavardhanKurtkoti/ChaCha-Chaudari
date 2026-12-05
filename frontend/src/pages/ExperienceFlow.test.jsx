@@ -6,10 +6,16 @@ import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Home from './Home';
 import Navigation from './Navigation';
 import CarouselsReco from '../components/CarouselsReco';
+vi.mock('./Bot',()=>({default:()=> <div data-testid="3d-guide"/>}));
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 function ChatTarget(){const {state}=useLocation();return <div>{state?.initialPrompt || 'Empty chat'}</div>;}
 function withRoutes(element){return render(<MemoryRouter><Routes><Route path="/" element={element}/><Route path="/chat" element={<ChatTarget/>}/></Routes></MemoryRouter>);}
 describe('visitor-first experience',()=>{
+ it('shows the 3D guide by default without a view toggle',async()=>{
+  withRoutes(<Home/>);
+  expect(await screen.findByTestId('3d-guide')).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/2D view|Explore in 3D/i})).toBeNull();
+ });
  it('passes a typed prompt into chat without auto-sending',()=>{
   withRoutes(<Home/>);
   fireEvent.change(screen.getByRole('textbox',{name:'Your question for Chacha'}),{target:{value:'What lives in the river?'}});

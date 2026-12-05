@@ -186,9 +186,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .orbit-two::after { content:''; position:absolute; top:50%; left:-4px; width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 18px var(--mint); }
 .orbit-two { animation:orbit-turn 16s linear infinite; }
 @keyframes orbit-turn { from{transform:rotate(0deg) scaleY(.72)} to{transform:rotate(360deg) scaleY(.72)} }
-.stage-portrait { width:46%; aspect-ratio:1; position:relative; display:grid;place-items:center; border-radius:50%; background:#a7f3d018; border:1px solid #a7f3d060; box-shadow:0 0 80px #34d39920; }
-.stage-portrait img { width:78%; height:78%; object-fit:contain; image-rendering:auto; }
-.stage-spark { position:absolute; top:3%;right:4%;color:var(--mint);font-size:28px; }
 .stage-loading { position:absolute; inset:0;display:grid;place-items:center;color:var(--muted); }
 .stage-bottom { border-top:1px solid var(--line); align-items:end; flex-wrap:wrap; }
 .stage-bottom h2 { font-size:1.25rem; margin:5px 0 2px; }

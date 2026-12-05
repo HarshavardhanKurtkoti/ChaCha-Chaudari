@@ -35,7 +35,6 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 	];
 	// audio=true: voice mode (auto TTS); audio=false: text-only
 	const [audio, setAudio] = useState(false);
-	const [showAvatar, setShowAvatar] = useState(false);
 	const particleCanvasRef = useRef(null);
 	// Keep a ref to the latest ttsVoice so event handlers created on mount use
 	// the current selection (avoids stale closures).
@@ -878,9 +877,9 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 						<aside className='left-rail'>
 <div className='avatar-chat-heading'><div className='portfolio-kicker'>YOUR AI GUIDE</div><h2>Meet Chacha</h2><p>Ask about the river in English or Hindi.</p></div>
 							<div id='chacha-3d-mount' className='model-holder chacha-3d-pill relative flex items-center justify-center'>
-								{showAvatar ? <ChachaCanvas isSpeaking={isSpeakingLocal} /> : <img className="chat-avatar-img" src="/assets/images/chacha-chaudhary.png" alt="Chacha Chaudhary"/>}
+								<ChachaCanvas isSpeaking={isSpeakingLocal} />
 								<VoiceActivityBox active={isSpeakingLocal} />
-							</div><button className='stage-toggle justify-center' onClick={()=>setShowAvatar(v=>!v)} aria-pressed={showAvatar}>{showAvatar?'Disable 3D avatar':'Enable 3D avatar'}</button>
+							</div>
 						</aside>
 
 						<section className='right-panel'>
