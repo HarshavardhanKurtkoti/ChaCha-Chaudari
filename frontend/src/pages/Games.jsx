@@ -354,7 +354,7 @@ export default function Games() {
     <div className="min-h-screen bg-surface-950 text-slate-100 pb-24 pt-28 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Header Banner */}
-        <header className="rounded-3xl glass-panel p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <header className="border-b border-white/10 pb-7 flex flex-col md:flex-row items-start justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-ganga-400 p-0.5 shadow-glow-emerald shrink-0">
               <div className="w-full h-full bg-surface-950 rounded-[14px] flex items-center justify-center">
@@ -362,11 +362,11 @@ export default function Games() {
               </div>
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold font-headline gradient-text-emerald">
-                {t('games.title') || 'River Guardian Quests & Missions'}
+              <h1 className="text-4xl sm:text-5xl font-semibold font-headline text-white">
+                Become a river guardian.
               </h1>
               <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
-                {t('games.subtitle') || 'Complete daily challenges, level up your environmental score, and earn official river hero badges.'}
+                Choose a short activity, learn something new, and earn XP.
               </p>
             </div>
           </div>
@@ -389,7 +389,7 @@ export default function Games() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Quest Area */}
           <div className="lg:col-span-8">
-            <div className="bento-card p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
+            <div className="bento-card p-6 sm:p-8 min-h-[360px] flex flex-col justify-between">
               {!activeGame ? (
                 <div className="space-y-6">
                   <div>
@@ -397,7 +397,7 @@ export default function Games() {
                       Choose Your Conservation Quest
                     </h2>
                     <p className="text-slate-400 text-xs sm:text-sm">
-                      Earn bonus multipliers by completing all three mini-missions today.
+                      Start anywhere. Your progress is saved on this device.
                     </p>
                   </div>
 
@@ -452,7 +452,7 @@ export default function Games() {
           <div className="lg:col-span-4 space-y-6">
             {/* Daily Reward & Name */}
             <div className="bento-card p-5 space-y-4">
-              <PlayerNamePrompt onChange={setPlayerName} />
+              <details className="border-b border-white/10 pb-3"><summary className="cursor-pointer text-slate-300 text-sm">Customize player name</summary><div className="mt-3"><PlayerNamePrompt onChange={setPlayerName} /></div></details>
               <DailyReward progress={progress} onClaim={(pts) => addPoints(pts, { mission: 'daily', event: 'claim' })} />
             </div>
 
@@ -483,7 +483,7 @@ export default function Games() {
             {/* Live Leaderboard */}
             <div className="bento-card p-5">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Top River Protectors</span>
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-400">Local scores · this device</span>
                 <Trophy className="w-4 h-4 text-amber-400" />
               </div>
               <Leaderboard key={lbKey} currentUser={playerName} currentScore={progress.points} />
@@ -509,14 +509,14 @@ function GameCard({ title, desc, icon, color, onClick }) {
       whileHover={{ y: -4, scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className="bento-card p-6 flex flex-col items-center text-center justify-between min-h-[220px] group transition-all"
+      className="bento-card p-6 flex flex-col items-center text-center justify-between min-h-[240px] group transition-all"
     >
       <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-3xl mb-3 shadow-md group-hover:scale-110 transition-transform`}>
         {icon}
       </div>
       <div>
         <h4 className="font-bold font-headline text-white group-hover:text-ganga-300 transition-colors">{title}</h4>
-        <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{desc}</p>
+        <p className="text-sm text-slate-400 mt-2 leading-relaxed">{desc}</p>
       </div>
       <span className="text-xs font-mono text-ganga-400 mt-3 flex items-center gap-1 group-hover:underline">
         Play Mission →

@@ -19,7 +19,7 @@ import {
 
 const NavBar = ({ isDark = true }) => {
   const { t, i18n } = useTranslation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
@@ -33,8 +33,10 @@ const NavBar = ({ isDark = true }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+
   const navItems = [
-    { to: '/navigation', label: t('nav.navigation') || 'Ghats Radar', icon: Compass },
+    { to: '/navigation', label: t('nav.navigation') || 'Ghats', icon: Compass },
     { to: '/riverine_ecology', label: t('nav.ecology') || 'Ecology', icon: Waves },
     { to: '/warRoom_museum', label: t('nav.warroom') || 'Museum', icon: Landmark },
     { to: '/games', label: t('nav.games') || 'Quests', icon: Gamepad2 },
@@ -75,8 +77,8 @@ const NavBar = ({ isDark = true }) => {
           <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-ganga-600 to-ganga-400 p-0.5 shadow-glow-cyan transition-transform duration-300 group-hover:scale-105">
             <div className="w-full h-full bg-surface-950 rounded-[10px] flex items-center justify-center overflow-hidden">
               <img
-                src="https://nmcg.nic.in/images/nmcgGif.gif"
-                alt="NMCG Mascot"
+                src="/assets/images/chacha-chaudhary.png"
+                alt="Chacha Chaudhary"
                 className="w-7 h-7 object-contain brightness-110"
                 loading="eager"
               />
@@ -94,11 +96,11 @@ const NavBar = ({ isDark = true }) => {
                 SmartGanga
               </span>
               <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded-full bg-ganga-500/15 text-ganga-300 border border-ganga-500/30">
-                v2.0
+                AI
               </span>
             </div>
             <span className="text-[10px] font-sans text-slate-400 -mt-0.5 tracking-wider hidden sm:inline">
-              Chacha Chaudhary AI Avatar
+              Explore the Ganga
             </span>
           </div>
         </Link>
@@ -155,7 +157,7 @@ const NavBar = ({ isDark = true }) => {
           <Link
             to="/account"
             className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-surface-950/80 border border-white/10 hover:border-ganga-400/50 text-slate-300 hover:text-white transition-all duration-200 overflow-hidden"
-            title={isAuthenticated ? user?.name || 'My Account' : 'Sign In'}
+            title={isAuthenticated() ? user?.name || 'My Account' : 'Sign In'}
           >
             {user?.picture ? (
               <img src={user.picture} alt="Profile" className="w-full h-full object-cover" />
@@ -215,7 +217,7 @@ const NavBar = ({ isDark = true }) => {
               className="text-xs text-ganga-400 hover:underline flex items-center gap-1"
             >
               <Award className="w-3.5 h-3.5" />
-              <span>Quests & XP</span>
+              <span>Your progress</span>
             </Link>
           </div>
         </div>

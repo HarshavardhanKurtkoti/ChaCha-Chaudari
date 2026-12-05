@@ -47,7 +47,7 @@ const Chat = () => {
             </div>
           }
         >
-          <ChatBot initialPrompt={location.state?.initialPrompt} />
+          <ChatBot initialPrompt={location.state?.initialPrompt || location.state?.prefill} />
         </Suspense>
       </div>
     </section>

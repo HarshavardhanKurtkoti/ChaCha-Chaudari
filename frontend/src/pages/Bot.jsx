@@ -35,11 +35,11 @@ function Fallback2DAvatar({ isSpeaking }) {
 	return (
 		<div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-ganga-900/30 to-slate-900 p-4">
 			<img
-				src={isSpeaking ? '/assets/chacha-cahaudhary/Lspeaking-bg.png' : '/assets/chacha-cahaudhary/Lresting-bg.png'}
+				src={'/assets/images/chacha-chaudhary.png'}
 				alt="Chacha Chaudhary"
 				className={`max-h-[80%] max-w-[80%] object-contain drop-shadow-xl transition-transform duration-300 ${isSpeaking ? 'scale-105' : 'scale-100'}`}
 				onError={(e) => {
-					e.target.src = '/assets/chacha-cahaudhary/chacha.webp';
+					e.currentTarget.style.visibility = 'hidden';
 				}}
 			/>
 			<span className="text-xs text-ganga-300/80 mt-2 font-medium">Chacha Chaudhary</span>
@@ -84,7 +84,7 @@ export function ChachaCanvas({ isSpeaking = false }) {
 				<Suspense fallback={null}>
 					<ChachaModel isSpeaking={isSpeaking} />
 				</Suspense>
-				<OrbitControls enablePan={true} enableZoom={true} />
+				<OrbitControls enablePan={false} enableZoom={true} />
 			</Canvas>
 		</div>
 	);
@@ -94,7 +94,7 @@ const Bot = () => {
 	const [isSpeaking] = useState(false);
 
 	return (
-		<div style={{ width: '100%', height: '100%', borderRadius: '24px', overflow: 'hidden', background: '#fff' }}>
+		<div style={{ width: '100%', height: '100%', borderRadius: '24px', overflow: 'hidden', background: 'transparent' }}>
 			<ChachaCanvas isSpeaking={isSpeaking} />
 		</div>
 	);

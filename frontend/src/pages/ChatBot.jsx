@@ -34,7 +34,8 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 		t('chat.sample3')
 	];
 	// audio=true: voice mode (auto TTS); audio=false: text-only
-	const [audio, setAudio] = useState(true);
+	const [audio, setAudio] = useState(false);
+	const [showAvatar, setShowAvatar] = useState(false);
 	const particleCanvasRef = useRef(null);
 	// Keep a ref to the latest ttsVoice so event handlers created on mount use
 	// the current selection (avoids stale closures).
@@ -870,25 +871,16 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 	};
 
 	return (
-		<main className='relative overflow-hidden bento-card border border-white/10 shadow-2xl p-4 sm:p-6 w-full flex flex-col min-h-[700px]'>
-			{/* Gradient animated background */}
-			<div className='chat-gradient-background' aria-hidden>
-				<div className='gradient-sphere sphere-1' />
-				<div className='gradient-sphere sphere-2' />
-				<div className='gradient-sphere sphere-3' />
-				<div className='glow' />
-				<div className='grid-overlay' />
-				<div className='noise-overlay' />
-				<canvas ref={particleCanvasRef} id='chat-particles-canvas' className='particles-canvas' aria-hidden />
-			</div>
+		<main className='relative w-full flex flex-col'>
 			<div className='main-chat-wrapper'>
 				<div className='chat-shell'>
 					<div className='chat-grid'>
 						<aside className='left-rail'>
+<div className='avatar-chat-heading'><div className='portfolio-kicker'>YOUR AI GUIDE</div><h2>Meet Chacha</h2><p>Ask about the river in English or Hindi.</p></div>
 							<div id='chacha-3d-mount' className='model-holder chacha-3d-pill relative flex items-center justify-center'>
-								<ChachaCanvas />
+								{showAvatar ? <ChachaCanvas isSpeaking={isSpeakingLocal} /> : <img className="chat-avatar-img" src="/assets/images/chacha-chaudhary.png" alt="Chacha Chaudhary"/>}
 								<VoiceActivityBox active={isSpeakingLocal} />
-							</div>
+							</div><button className='stage-toggle justify-center' onClick={()=>setShowAvatar(v=>!v)} aria-pressed={showAvatar}>{showAvatar?'Disable 3D avatar':'Enable 3D avatar'}</button>
 						</aside>
 
 						<section className='right-panel'>
@@ -902,16 +894,16 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 									<div>
 										<h2 className='text-sm sm:text-base font-bold font-headline text-white flex items-center gap-2'>
 											<span>Chacha Chaudhary</span>
-											<span className='px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-300'>Active</span>
+											<span className='px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-300'>{state === 'idle' ? 'Ready' : 'Responding'}</span>
 										</h2>
-										<p className='text-[11px] text-slate-400 font-sans'>Namami Gange Intelligence & Conservation</p>
+										<p className='text-[11px] text-slate-400 font-sans'>Ask about the Ganga</p>
 									</div>
 								</div>
 								<div className='flex items-center gap-2'>
 									<button
 										className='flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 hover:text-white border border-white/10 transition-all'
-										onClick={() => { resetHistory(); setState('idle'); setMessage(''); setContinueHint(false); setContinueAppend(false); }}
-										title='Start a fresh conversation'
+										disabled={state !== 'idle'} onClick={() => { resetHistory(); setState('idle'); setMessage(''); setContinueHint(false); setContinueAppend(false); }}
+										aria-label='Start a fresh conversation' title='Start a fresh conversation'
 									>
 										<RotateCcw className='w-3.5 h-3.5' />
 										<span className='hidden sm:inline'>{t('chat.newChat') || 'New Chat'}</span>
@@ -919,21 +911,21 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 									<button
 										className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${audio ? 'bg-ganga-500/15 border-ganga-500/40 text-ganga-300 shadow-glow-cyan' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}`}
 										onClick={handleaudio}
-										title={audio ? 'Disable audio synthesis' : 'Enable audio synthesis'}
+										aria-label={audio ? 'Disable voice replies' : 'Enable voice replies'} title={audio ? 'Disable audio synthesis' : 'Enable audio synthesis'}
 									>
 										{audio ? (<><Volume2 className='w-3.5 h-3.5 text-ganga-400 animate-pulse' /><span className='hidden sm:inline'>Voice On</span></>) : (<><VolumeX className='w-3.5 h-3.5 text-slate-400' /><span className='hidden sm:inline'>Voice Off</span></>)}
 									</button>
 								</div>
 							</div>
 							{/* Messages card */}
-							<div ref={containerRef} className='messages-card hide-scrollbar flex-1 overflow-y-auto p-4 md:p-6'>
+							<div ref={containerRef} role='log' aria-label='Conversation' className='messages-card hide-scrollbar flex-1 overflow-y-auto p-4 md:p-6'>
 								<div className='flex flex-col space-y-4'>
 									{chatHistory.length === 0 ? (
 										<Fragment>
 											{/* Personalized wave if name known */}
 											{(() => { try { const p = JSON.parse(localStorage.getItem('userProfile') || 'null'); if (p?.name) return (<p className='text-gray-300 text-sm mb-2'>{t('chat.greetingPrefix')} {p.name} 👋 {t('chat.greetingSuffix')}</p>); } catch { } return null; })()}
 											<Welcome />
-											<div className='grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1'>
+											<div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1'>
 												{samplePhrases.map((phrase, idx) => (
 													<button
 														key={phrase}
@@ -1059,7 +1051,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 												<input
 													type='text'
 													ref={inputRef}
-													className='chat-pill__input chat-input'
+													aria-label='Message Chacha' className='chat-pill__input chat-input'
 													placeholder={state === 'idle' ? (isHindiUI ? 'कुछ भी पूछें' : t('chat.placeholderAsk')) : '...'}
 													value={message}
 													onChange={handleInputChange}
@@ -1077,7 +1069,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 
 										<div className='chat-pill__actions'>
 											<button
-												title={(isOverlayVisible || listening) ? 'Stop' : 'Start voice input'}
+												aria-label={(isOverlayVisible || listening) ? 'Stop recording' : 'Start voice input'} title={(isOverlayVisible || listening) ? 'Stop' : 'Start voice input'}
 												onClick={async () => {
 													if (isOverlayVisible) await stopRecording(); else await startRecording();
 												}}

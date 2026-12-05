@@ -36,7 +36,7 @@ const SelectLang = ({ setLang }) => {
 		menuList: (base) => ({ ...base, padding: 0 }),
 		option: (base, { isFocused, isSelected }) => ({
 			...base,
-			background: isSelected ? 'rgba(139,92,246,0.9)' : (isFocused ? 'rgba(139,92,246,0.12)' : 'transparent'),
+			background: isSelected ? 'rgba(22,131,94,0.9)' : (isFocused ? 'rgba(52,211,153,0.12)' : 'transparent'),
 			color: isSelected ? '#fff' : '#e6eef8',
 			padding: '10px 14px',
 			cursor: 'pointer'
@@ -50,9 +50,9 @@ const SelectLang = ({ setLang }) => {
 	return (
 		<div>
 			<Select
-				defaultValue={selectedOption}
+				value={selectedOption}
 				onChange={data => {
-					setSelectedOption(data.value);
+					setSelectedOption(data);
 					setLang(data.value);
 				}}
 				menuPlacement='top'
@@ -60,7 +60,7 @@ const SelectLang = ({ setLang }) => {
 				isSearchable={false}
 				styles={customStyles}
 				menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-				classNamePrefix='chacha-select'
+				aria-label='Conversation language' classNamePrefix='chacha-select'
 			/>
 		</div>
 	);

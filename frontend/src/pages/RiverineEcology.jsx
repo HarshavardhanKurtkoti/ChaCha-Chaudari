@@ -82,33 +82,10 @@ function RiverineEcology() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto space-y-12">
-        {/* Hero Header */}
-        <header className="rounded-3xl glass-panel p-6 sm:p-10 relative overflow-hidden">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono">
-              <Waves className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Ganga Basin Hydro-Ecological System</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold font-headline tracking-tight text-white leading-tight">
-              {t('ecology.title') || 'Riverine Ecology & Biodiversity'}
-            </h1>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              {t('ecology.subtitle') || 'Explore the critical aquatic habitats, ecological sanctuaries, and biodiversity recovery programmes supported across the entire Ganges river basin.'}
-            </p>
-          </div>
-
-          {/* Stat Cards */}
-          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard value="1,086,000 km²" label="Basin Catchment Area" sublabel="India's largest river basin" accent="gradient-text-cyan" />
-            <StatCard value="150+ Species" label="Freshwater Fish Species" sublabel="Including Golden Mahseer" accent="gradient-text-emerald" />
-            <StatCard value="2,525 km" label="Main Stem River Length" sublabel="Origin to Bay of Bengal" accent="gradient-text-gold" />
-            <StatCard value="11 States" label="Complete Basin Reach" sublabel="43% of Indian population" accent="text-ganga-400" />
-          </div>
-        </header>
-
+        <div className="section-intro border-b border-white/10 pb-7"><div><div className="portfolio-kicker">DISCOVER / 01</div><h1 className="text-5xl sm:text-6xl font-semibold mt-3">Life beneath the surface.</h1></div><p>Meet the river's remarkable wildlife and learn what keeps its ecosystem healthy.</p></div>
         {/* Interactive Species Carousel */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-xl sm:text-2xl font-bold font-headline text-white flex items-center gap-2">
               <Fish className="w-5 h-5 text-ganga-400" />
               <span>Flagship Riverine Species</span>
@@ -124,6 +101,12 @@ function RiverineEcology() {
           <CarouselsReco onPromptSelect={(p) => navigate('/chat', { state: { initialPrompt: p } })} />
         </section>
 
+        <section className="border-y border-white/10 py-6"><div className="portfolio-kicker mb-4">THE RIVER IN NUMBERS</div><div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard value="2,525 km" label="Main river length" />
+            <StatCard value="1,086,000 km²" label="Basin catchment" />
+            <StatCard value="150+ species" label="Freshwater fish" />
+            <StatCard value="11 states" label="Basin reach" />
+        </div></section><div><div className="portfolio-kicker">CONSERVATION / FIELD GUIDE</div><h2 className="text-3xl font-semibold mt-2">What protects a river?</h2></div>
         {/* Detailed Ecology Bento Cards */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <InfoCard icon={Droplets} title="Hydrology & Stream Health" tag="Water Quality">

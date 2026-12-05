@@ -1,8 +1,6 @@
 import PropTypes from 'prop-types';
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-
+import { ArrowUpRight, Fish, Waves, Trees, Compass } from 'lucide-react';
 const DEFAULT_RECOMMENDATIONS = [
   {
     id: 1,
@@ -38,122 +36,17 @@ const DEFAULT_RECOMMENDATIONS = [
   },
 ];
 
-function CarouselsReco({ items = DEFAULT_RECOMMENDATIONS }) {
-  const [index, setIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+const icons = [Fish, Waves, Compass, Trees];
+export default function CarouselsReco({ items = DEFAULT_RECOMMENDATIONS, onPromptSelect }) {
   const navigate = useNavigate();
-
-  const activeItems = items && items.length > 0 ? items : DEFAULT_RECOMMENDATIONS;
-  const current = activeItems[index] || activeItems[0];
-
-  useEffect(() => {
-    if (isPaused || activeItems.length <= 1) return;
-    const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % activeItems.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [isPaused, activeItems.length]);
-
-  const nextSlide = () => setIndex((prev) => (prev + 1) % activeItems.length);
-  const prevSlide = () => setIndex((prev) => (prev - 1 + activeItems.length) % activeItems.length);
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'ArrowRight') nextSlide();
-    if (e.key === 'ArrowLeft') prevSlide();
-  };
-
-  const handleAskChacha = (promptText) => {
-    navigate('/chat', { state: { prefill: promptText } });
-  };
-
-  return (
-    <div
-      className="relative flex flex-col justify-between min-h-[260px] p-4 text-white select-none focus:outline-none"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="region"
-      aria-label="Riverine Recommendations Carousel"
-    >
-      <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-ganga-400 font-bold text-sm tracking-wide uppercase">
-            💡 Eco Highlight
-          </span>
-          <span className={`text-xs px-2 py-0.5 rounded-full border ${current.badgeColor || 'border-ganga-500/30 text-ganga-300'}`}>
-            {current.tag}
-          </span>
-        </div>
-        <div className="text-xs text-gray-400 font-mono">
-          {index + 1} / {activeItems.length}
-        </div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current.id || index}
-          initial={{ opacity: 0, x: 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -12 }}
-          transition={{ duration: 0.28 }}
-          className="flex-1 flex flex-col justify-between"
-        >
-          <div>
-            <h4 className="text-lg font-bold text-white mb-1.5">{current.title}</h4>
-            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">{current.desc}</p>
-          </div>
-
-          <div className="mt-4 pt-2">
-            <button
-              onClick={() => handleAskChacha(current.prompt)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-ganga-600/80 hover:bg-ganga-500 text-white transition-colors duration-150 shadow-sm"
-              aria-label={`Ask Chacha about ${current.title}`}
-            >
-              <span>Ask Chacha</span>
-              <span aria-hidden="true">&rarr;</span>
-            </button>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      <div className="flex items-center justify-between mt-4 pt-2 border-t border-white/10">
-        <div className="flex gap-1.5">
-          {activeItems.map((item, i) => (
-            <button
-              key={item.id || i}
-              onClick={() => setIndex(i)}
-              className={`h-1.5 rounded-full transition-all duration-200 ${
-                i === index ? 'w-5 bg-ganga-400' : 'w-1.5 bg-gray-600 hover:bg-gray-400'
-              }`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
-
-        <div className="flex gap-1">
-          <button
-            onClick={prevSlide}
-            className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-            aria-label="Previous slide"
-          >
-            &#8592;
-          </button>
-          <button
-            onClick={nextSlide}
-            className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
-            aria-label="Next slide"
-          >
-            &#8594;
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  const activeItems = items?.length ? items : DEFAULT_RECOMMENDATIONS;
+  return <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{activeItems.map((item,i)=>{
+    const Icon = icons[i % icons.length];
+    return <article className="portfolio-card p-5 flex flex-col" key={item.id || i}>
+      <div className="flex items-center justify-between gap-2 mb-5"><Icon className="text-ganga-300" size={24}/><span className="portfolio-kicker text-right">0{i+1} / FIELD NOTE</span></div>
+      <span className="text-xs text-ganga-300 mb-2">{item.tag}</span><h3 className="text-lg font-semibold">{item.title}</h3><p className="text-sm text-slate-400 leading-relaxed mt-2">{item.desc}</p>
+      <button className="quiet-link mt-auto pt-5 text-left justify-between" onClick={()=>onPromptSelect ? onPromptSelect(item.prompt) : navigate('/chat',{state:{initialPrompt:item.prompt}})}>Ask about this <ArrowUpRight size={17}/></button>
+    </article>;
+  })}</div>;
 }
-
-export default CarouselsReco;
-
-CarouselsReco.propTypes = {
-  items: PropTypes.arrayOf(PropTypes.object),
-};
+CarouselsReco.propTypes = {items:PropTypes.array, onPromptSelect:PropTypes.func};
