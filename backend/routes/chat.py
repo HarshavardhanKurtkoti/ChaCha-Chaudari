@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import logging
+import jwt
+from auth import authenticated_user, claim_guest_message
 from flask import Blueprint, request, jsonify, Response, stream_with_context
 
 from services.llm_service import LLMService
@@ -21,6 +23,26 @@ chat_bp = Blueprint("chat", __name__)
 llm_service = LLMService()
 rag_service = RAGService()
 translation_service = TranslationService(llm_service=llm_service)
+
+
+def _authorize_chat(data):
+    if not isinstance(data.get("prompt"), str) or not data["prompt"].strip():
+        return jsonify({"error": "Missing 'prompt' in request body"}), 400
+    header = request.headers.get("Authorization", "")
+    if header:
+        try:
+            if not header.startswith("Bearer "):
+                raise jwt.InvalidTokenError()
+            user = authenticated_user(header[7:])
+            data["name"] = user.get("name")
+            age = user.get("age")
+            if isinstance(age, int):
+                data["ageGroup"] = "kid" if age <= 10 else "teen" if age < 16 else "adult"
+        except jwt.InvalidTokenError:
+            return jsonify({"error": "Please sign in again", "code": "SESSION_EXPIRED"}), 401
+    elif not claim_guest_message():
+        return jsonify({"error": "Sign in to continue", "code": "GUEST_LIMIT"}), 403
+    return None
 
 
 def _prepare_query_context(data: dict):
@@ -61,6 +83,9 @@ def _prepare_query_context(data: dict):
 @chat_bp.route("/llama-chat", methods=["POST"])
 def llama_chat():
     data = request.get_json(silent=True) or {}
+    denied = _authorize_chat(data)
+    if denied is not None:
+        return denied
     raw_prompt, built_prompt, context_chunks, age_group, is_hindi = _prepare_query_context(data)
 
     if not raw_prompt:
@@ -93,6 +118,9 @@ def llama_chat():
 @chat_bp.route("/llama-chat-stream", methods=["POST"])
 def llama_chat_stream():
     data = request.get_json(silent=True) or {}
+    denied = _authorize_chat(data)
+    if denied is not None:
+        return denied
     raw_prompt, built_prompt, context_chunks, age_group, is_hindi = _prepare_query_context(data)
 
     if not raw_prompt:

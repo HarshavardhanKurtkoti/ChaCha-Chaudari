@@ -51,3 +51,20 @@ def test_llama_chat_stream(client):
     first_obj = json.loads(chunks[0])
     assert "token" in first_obj or "error" in first_obj
 
+
+
+def test_guest_limit_shared_by_chat_routes(client, monkeypatch):
+    from routes import chat
+    monkeypatch.setattr(chat.rag_service, "retrieve", lambda *args, **kwargs: [])
+    monkeypatch.setattr(chat.llm_service, "ensure_loaded", lambda: False)
+    headers = {"X-Guest-ID": "12345678-1234-1234-1234-123456789abc"}
+    assert client.post("/llama-chat", json={"prompt": "Ganga?"}, headers=headers).status_code == 200
+    reply = client.post("/api/llama-chat-stream", json={"prompt": "More?"}, headers=headers)
+    assert reply.status_code == 403
+    assert reply.json["code"] == "GUEST_LIMIT"
+    result = client.post("/auth/register", json={"name": "River Explorer", "email": "guest@example.com", "password": "Password123!"})
+    headers["Authorization"] = "Bearer " + result.json["token"]
+    assert client.post("/llama-chat", json={"prompt": "More?"}, headers=headers).status_code == 200
+    assert client.post("/llama-chat", json={"prompt": "Again?"}, headers=headers).status_code == 200
+    headers["Authorization"] = "Bearer invalid"
+    assert client.post("/llama-chat", json={"prompt": "Again?"}, headers=headers).status_code == 401

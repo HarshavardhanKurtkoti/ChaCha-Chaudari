@@ -20,7 +20,7 @@ export function decodeJwt(token) {
 export function isTokenExpired(token) {
   if (!token) return true;
   const decoded = decodeJwt(token);
-  if (!decoded || !decoded.exp) return false;
+  if (!decoded || !Number.isFinite(decoded.exp)) return true;
   return decoded.exp * 1000 <= Date.now();
 }
 

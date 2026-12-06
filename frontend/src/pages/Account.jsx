@@ -1,265 +1,39 @@
-import { Link } from 'react-router-dom';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import Achievements from 'components/Achievements';
-import { AuthUIContext } from 'context/AuthUIContext';
-import useSiteTimer from 'hooks/useSiteTimer';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Award, Flame, Gamepad2, LogOut, MessageSquare, Settings, User, Waves } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import SettingsPanel from 'components/SettingsPanel';
-import { useTranslation } from 'hooks/useTranslation';
+import Achievements from 'components/Achievements';
+import './AccountExperience.css';
 
-const STORAGE_KEY_GAME = 'gangaGameProgress:v2';
-const STORAGE_KEY_SITE_TIME = 'siteTimeSeconds';
-const STORAGE_KEY_CHAT_TALK_SEC = 'chatTalkSeconds';
-
-const Account = () => {
-  const { t } = useTranslation();
-  const { openLoginModal } = useContext(AuthUIContext);
-  const [game, setGame] = useState({ points: 0, badges: [], gamesPlayed: 0, achievements: [], streak: 0 });
-  const [siteSeconds, setSiteSeconds] = useState(0);
-  const [chatTalkSeconds, setChatTalkSeconds] = useState(0);
-  const [profile, setProfile] = useState(null);
-  const [avatarError, setAvatarError] = useState(false);
-  const [avatarRetryKey, setAvatarRetryKey] = useState(0);
-  const [ageInput, setAgeInput] = useState('');
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useSiteTimer();
-
-  // Pull stats from localStorage
-  useEffect(() => {
-    const readAll = () => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_GAME);
-        if (raw) setGame(JSON.parse(raw));
-      } catch { /* ignore */ }
-      try {
-        const s = parseInt(localStorage.getItem(STORAGE_KEY_SITE_TIME) || '0', 10) || 0;
-        setSiteSeconds(s);
-      } catch { setSiteSeconds(0); }
-      try {
-        const t = parseInt(localStorage.getItem(STORAGE_KEY_CHAT_TALK_SEC) || '0', 10) || 0;
-        setChatTalkSeconds(t);
-      } catch { setChatTalkSeconds(0); }
-      try {
-        const p = JSON.parse(localStorage.getItem('userProfile') || 'null');
-        if (p) {
-          // If no picture is available, generate a simple avatar using ui-avatars
-          if (!p.picture) {
-            try {
-              const nameForAvatar = p.name || p.email || 'User';
-              p.picture = `https://ui-avatars.com/api/?name=${encodeURIComponent(nameForAvatar)}&background=0D1117&color=ffffff&rounded=true&size=256`;
-              // persist this friendly fallback so other UI picks it up
-              try { localStorage.setItem('userProfile', JSON.stringify(p)); } catch (e) { /* ignore */ }
-              try { window.dispatchEvent(new CustomEvent('profile-updated', { detail: p })); } catch (e) { /* ignore */ }
-            } catch (e) { /* ignore */ }
-          }
-          setProfile(p);
-          setAgeInput((prev) => (!prev && p.age ? String(p.age) : prev));
-        }
-      } catch { /* ignore */ }
-    };
-    readAll();
-    const id = setInterval(readAll, 1500);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    // Only a backend token represents a signed-in account
-    const hasToken = !!localStorage.getItem('userToken');
-    setLoggedIn(hasToken);
-    const onLogin = () => setLoggedIn(true);
-    const onLogout = () => {
-      try { localStorage.removeItem('userToken'); localStorage.removeItem('userProfile'); } catch (e) { /* ignore */ }
-      setProfile(null);
-      setLoggedIn(false);
-    };
-    window.addEventListener('user-logged-in', onLogin);
-    window.addEventListener('user-logged-out', onLogout);
-    const onProfile = (e) => { setProfile(e.detail); };
-    window.addEventListener('profile-updated', onProfile);
-    return () => {
-      window.removeEventListener('user-logged-in', onLogin);
-      window.removeEventListener('user-logged-out', onLogout);
-      window.removeEventListener('profile-updated', onProfile);
-    };
-  }, []);
-
-  const fmtHMS = (sec) => {
-    const h = Math.floor(sec / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    const s = sec % 60;
-    const parts = [];
-    if (h) parts.push(`${h}h`);
-    if (m) parts.push(`${m}m`);
-    parts.push(`${s}s`);
-    return parts.join(' ');
-  };
-
-  const progressPct = useMemo(() => Math.min(100, Math.round((game.points / 150) * 100)), [game.points]);
-
-  return (
-    <div className="min-h-[calc(100vh-4rem)] bg-surface-950 text-gray-100">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-        <div className="portfolio-kicker mb-3">YOUR JOURNEY / ACCOUNT</div><h1 className="text-4xl sm:text-5xl font-semibold mb-6">Your river journey.</h1><header className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-surface-900 p-6 shadow-lg backdrop-blur">
-          {profile?.picture && !avatarError ? (
-            <img
-              key={avatarRetryKey}
-              loading="eager"
-              src={`${profile.picture}${profile.picture.includes('?') ? '&' : '?'}cb=${avatarRetryKey}`}
-              alt={profile.name || 'Profile'}
-              className="w-12 h-12 rounded-full border border-gray-700 object-cover"
-              crossOrigin="anonymous"
-              referrerPolicy="no-referrer"
-              onLoad={() => setAvatarError(false)}
-              onError={() => {
-                // First failure: bump retry key to attempt a cache-busted reload. If it fails again, show initials.
-                if (!avatarError) {
-                  setAvatarRetryKey((k) => k + 1);
-                  setAvatarError(true);
-                } else {
-                  setAvatarError(true);
-                }
-              }}
-            />
-          ) : (
-            <div className="w-12 h-12 rounded-full bg-gray-700 text-white flex items-center justify-center font-medium">
-              {(profile?.name || 'U').split(' ').map(n => n[0] || '').slice(0, 2).join('').toUpperCase()}
-            </div>
-          )}
-          <div>
-            <h2 className="text-2xl font-semibold">{profile?.name ? `${profile.name}'s Account` : t('account.title')}</h2>
-            <p className="text-sm text-gray-300">{t('account.subtitle')}</p>
-            {profile?.age != null && (
-              <div className="text-sm text-gray-400 mt-1">Age: <span className="font-medium text-white">{profile.age}</span></div>
-            )}
-          </div>
-          {loggedIn ? (
-            <button onClick={() => {
-              localStorage.removeItem('userToken');
-              localStorage.removeItem('userProfile');
-              window.dispatchEvent(new CustomEvent('user-logged-out'));
-              setProfile(null);
-              setLoggedIn(false);
-            }} className="ml-auto rounded-lg bg-rose-600 hover:bg-rose-500 px-4 py-2 text-sm font-medium">{t('nav.logout')}</button>
-          ) : (
-            <button onClick={openLoginModal} className="ml-auto rounded-lg bg-ganga-600 hover:bg-ganga-500 px-4 py-2 text-sm font-medium">{t('nav.login')}</button>
-          )}
-        </header>
-
-        <section className="grid grid-cols-12 gap-6 mt-6">
-          {/* Left column: Profile + Activity */}
-          <div className="col-span-12 lg:col-span-8 space-y-6">
-            {/* Game Progress */}
-            <div className="rounded-2xl border border-white/10 bg-surface-900 p-6">
-              <h2 className="text-lg font-medium text-emerald-300">{t('account.sections.progress')}</h2>
-              <div className="mt-4">
-                <div className="h-3 w-full rounded-full bg-surface-800 border border-gray-700 overflow-hidden">
-                  <div className="h-full bg-emerald-500" style={{ width: `${progressPct}%` }} />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2 items-center text-sm text-gray-300">
-                  <span>Points: <span className="font-semibold text-white">{game.points}</span> / 150</span>
-                  <span className="">Games played: <span className="font-semibold text-white">{game.gamesPlayed}</span></span>
-                  <span className="">Streak: <span className="font-semibold text-white">{game.streak || 0}</span> 🔥</span>
-                </div>
-                {game.badges?.length > 0 && (
-                  <div className="mt-3 text-sm text-gray-300">Badges unlocked: {game.badges.join(', ')}</div>
-                )}
-              </div>
-            </div>
-
-            {/* Activity */}
-            <div className="rounded-2xl border border-white/10 bg-surface-900 p-6">
-              <h2 className="text-lg font-medium text-ganga-300">{t('account.sections.activity')}</h2>
-              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-xl border border-white/10 bg-surface-950 p-4">
-                  <div className="text-sm text-gray-400">{t('account.sections.time')}</div>
-                  <div className="text-xl font-semibold mt-1">{fmtHMS(siteSeconds)}</div>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-surface-950 p-4">
-                  <div className="text-sm text-gray-400">{t('account.sections.talk')}</div>
-                  <div className="text-xl font-semibold mt-1">{fmtHMS(chatTalkSeconds)}</div>
-                  <div className="text-xs text-gray-500 mt-1">Tracked when speaking in voice mode</div>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-surface-950 p-4">
-                  <div className="text-sm text-gray-400">{t('account.sections.achievements')}</div>
-                  <div className="text-xl font-semibold mt-1">{game.achievements?.length || 0}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <Achievements unlockedIds={game.achievements} />
-            </div>
-          </div>
-
-          {/* Right column: Quick actions / Preferences */}
-          <div className="col-span-12 lg:col-span-4 space-y-6">
-            <div className="rounded-2xl border border-white/10 bg-surface-900 p-6">
-              <h3 className="text-base font-medium">{t('account.sections.actions')}</h3>
-              <div className="mt-3 flex flex-col gap-3"><Link to="/games" className="quiet-link">Continue your quests →</Link><Link to="/chat" className="quiet-link">Ask Chacha a question →</Link></div>
-            </div>
-
-            {/* Settings Panel inserted into Account for easy discovery */}
-            <div>
-              <SettingsPanel
-                onResetProgress={() => {
-                  try { localStorage.removeItem(STORAGE_KEY_GAME); } catch (e) { /* ignore */ }
-                  setGame({ points: 0, badges: [], gamesPlayed: 0, achievements: [], streak: 0 });
-                  try { window.dispatchEvent(new CustomEvent('progress-reset')); } catch (e) { /* ignore */ }
-                }}
-                onResetLeaderboard={() => {
-                  try { localStorage.removeItem('gangaLeaderboard'); } catch (e) { /* ignore */ }
-                  try { window.dispatchEvent(new CustomEvent('leaderboard-reset')); } catch (e) { /* ignore */ }
-                }}
-              />
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-surface-900 p-6">
-              <h3 className="text-base font-medium">Badges</h3>
-              {(!game.badges || game.badges.length === 0) ? (
-                <p className="text-sm text-gray-400 mt-2">No badges yet — play the games to unlock them!</p>
-              ) : (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {game.badges.map((b) => (
-                    <span key={b} className="inline-flex items-center rounded-full border border-gray-700 bg-surface-800 px-3 py-1 text-xs text-gray-200">{b}</span>
-                  ))}
-                </div>
-              )}
-              <div className="mt-6">
-                <h4 className="text-sm font-medium text-gray-200">Your age</h4>
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="1"
-                    max="120"
-                    value={ageInput}
-                    onChange={(e) => setAgeInput(e.target.value)}
-                    className="w-28 px-3 py-2 rounded border border-gray-700 bg-surface-950 text-gray-100"
-                    placeholder="Age"
-                  />
-                  <button
-                    className="rounded bg-emerald-600 hover:bg-emerald-500 px-3 py-2 text-xs text-white"
-                    onClick={() => {
-                      const p = profile || {};
-                      const updated = { ...p, age: ageInput ? Number(ageInput) : null, updatedAt: Date.now() };
-                      setProfile(updated);
-                      try {
-                        localStorage.setItem('userProfile', JSON.stringify(updated));
-                      } catch (e) { /* ignore */ }
-                      // notify other UI (NavBar, etc.) that profile changed
-                      try { window.dispatchEvent(new CustomEvent('profile-updated', { detail: updated })); } catch (e) { /* ignore */ }
-                    }}
-                  >
-                    Save
-                  </button>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">We’ll use age to tailor questions, games, and chat responses.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  );
-};
-
-export default Account;
+const GAME = 'gangaGameProgress:v2';
+const empty = { points: 0, gamesPlayed: 0, streak: 0, badges: [], achievements: [] };
+function readGame() { try { return { ...empty, ...JSON.parse(localStorage.getItem(GAME) || '{}') }; } catch { return empty; } }
+export default function Account() {
+  const { user, loading, isAuthenticated, updateUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState('Overview');
+  const [game, setGame] = useState(readGame);
+  const activity = (key) => Math.max(0, Math.round(Number(localStorage.getItem(key) || 0) / 60));
+  const [name, setName] = useState('');
+  const [age, setAge] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setName(user?.name || ''); setAge(user?.age ?? ''); }, [user]);
+  if (loading) return <div className="account-experience account-shell" role="status">Checking your session…</div>;
+  if (!isAuthenticated()) return <Navigate replace to="/login" />;
+  const firstName = user.name?.split(' ')[0] || 'Explorer';
+  const initials = (user.name || 'Explorer').split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase();
+  async function save(e) { e.preventDefault(); setBusy(true); setNotice(''); try { await updateUser({ name: name.trim(), age: age === '' ? null : Number(age) }); setNotice('Profile updated.'); } catch (e) { setNotice(e.message); } finally { setBusy(false); } }
+  async function signOut() { setBusy(true); setNotice(''); try { await logout(); navigate('/login', { replace:true }); } catch (e) { setNotice(e.message); } finally { setBusy(false); } }
+  return <main className="account-experience account-shell">
+    <div className="portfolio-kicker">SMARTGANGA / YOUR PERSONAL SPACE</div>
+    <div className="account-heading"><div><h1>Your river journey.</h1><p>Welcome back, {firstName}. Every discovery makes a difference.</p></div><button className="account-secondary" onClick={signOut} disabled={busy}><LogOut size={17}/> Sign out</button></div>
+    {notice && <p role="status" className="auth-note">{notice}</p>}
+    <div className="account-banner"><div className="account-avatar">{initials}</div><div><span className="portfolio-kicker">RIVER EXPLORER</span><h2>{user.name}</h2><p>{user.email}</p><span className="account-tag">Signed in</span></div><Waves className="account-water" size={170} strokeWidth={.45}/></div>
+    <nav aria-label="Account sections" className="account-tabs">{['Overview','Achievements','Settings'].map((item,i) => { const Icon=[User,Award,Settings][i]; return <button key={item} aria-pressed={tab===item} onClick={()=>{setTab(item);setNotice('');}}><Icon size={17}/>{item}</button>; })}</nav>
+    {tab==='Overview' && <div className="account-layout"><section className="account-panel"><span className="portfolio-kicker">01 / DISCOVERY</span><h2>River guardian progress</h2><p>Game statistics are stored on this device.</p><div className="account-metrics">{[[Award,'Points',game.points],[Gamepad2,'Games played',game.gamesPlayed],[Flame,'Day streak',game.streak]].map(([Icon,label,value])=><div key={label}><Icon size={20}/><strong>{value || 0}</strong><span>{label}</span></div>)}</div><div className="account-progress"><span>Next milestone</span><strong>{Math.min(game.points,150)}/150 pts</strong></div><div className="account-track"><div style={{width:Math.min(100,game.points/150*100)+'%'}}/></div><Link className="quiet-link" to="/games">Continue your quests <ArrowUpRight size={16}/></Link></section><section className="account-panel"><span className="portfolio-kicker">02 / WHAT'S NEXT</span><h2>Keep exploring</h2><p>Pick up where your curiosity left off.</p><Link className="account-action" to="/chat"><MessageSquare size={24}/><div><strong>Ask Chacha</strong><small>Continue your conversation</small></div><ArrowUpRight size={17}/></Link><Link className="account-action" to="/riverine_ecology"><Waves size={24}/><div><strong>Discover the river</strong><small>Explore wildlife and habitats</small></div><ArrowUpRight size={17}/></Link></section><section className="account-panel"><span className="portfolio-kicker">03 / DEVICE ACTIVITY</span><h2>Time spent exploring</h2><div className="account-metrics"><div><strong>{activity("siteTimeSeconds")}m</strong><span>On SmartGanga</span></div><div><strong>{activity("chatTalkSeconds")}m</strong><span>Voice conversations</span></div><div><strong>{game.achievements.length}</strong><span>Achievements</span></div></div></section></div>}
+    {tab==='Achievements' && <section className="account-panel"><span className="portfolio-kicker">YOUR COLLECTION / ON THIS DEVICE</span><h2>Milestones & badges</h2><p>Unlock milestones by playing games and exploring the river.</p><Achievements unlockedIds={game.achievements}/>{game.badges.length>0 && <div className="account-badges">{game.badges.map(b=><span key={b} className="account-tag">{b}</span>)}</div>}</section>}
+    {tab==='Settings' && <div className="account-layout"><section className="account-panel"><span className="portfolio-kicker">PERSONAL DETAILS</span><h2>Edit your profile</h2><form className="auth-fields" onSubmit={save}><label>Name<div className="auth-field"><input required value={name} onChange={e=>setName(e.target.value)}/></div></label><label>Email<div className="auth-field"><input value={user.email} readOnly/></div></label><label>Age (optional)<div className="auth-field"><input type="number" min="1" max="120" value={age} onChange={e=>setAge(e.target.value)}/></div><small>Used to personalize chat responses.</small></label><button className="portfolio-cta auth-submit" disabled={busy}>Save changes</button></form></section><SettingsPanel onResetProgress={()=>{localStorage.removeItem(GAME);setGame(empty);window.dispatchEvent(new CustomEvent('progress-reset'));}} onResetLeaderboard={()=>{localStorage.removeItem('gangaLeaderboard');window.dispatchEvent(new CustomEvent('leaderboard-reset'));}}/></div>}
+  </main>;
+}

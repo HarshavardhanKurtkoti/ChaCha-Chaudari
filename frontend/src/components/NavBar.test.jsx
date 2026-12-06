@@ -15,9 +15,9 @@ it('opens the mobile menu with all destinations and profile, then closes on navi
   expect(screen.queryByRole('button', { name: /language|english/i })).toBeNull();
   fireEvent.click(toggle);
   const menu = screen.getByRole('navigation', { name: 'Mobile navigation' });
-  expect(within(menu).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/', '/navigation', '/riverine_ecology', '/warRoom_museum', '/games', '/account']);
+  expect(within(menu).getAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/', '/navigation', '/riverine_ecology', '/warRoom_museum', '/games', '/login']);
   fireEvent.click(within(menu).getByRole('link', { name: 'Profile / Sign in' }));
-  expect(screen.getByText('/account')).toBeTruthy();
+  expect(screen.getByText('/login')).toBeTruthy();
   expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Ask Chacha' }));
   expect(screen.getByText('/chat')).toBeTruthy();

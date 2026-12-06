@@ -19,7 +19,7 @@ os.environ["MONGODB_URI"] = "mongodb://localhost:27017/test_chachadb"
 os.environ["ENABLE_LOCAL_LLM"] = "false"
 
 from app import create_app
-from db import users_collection, game_progress_collection, location_collection, chats_collection
+from db import users_collection, game_progress_collection, location_collection, chats_collection, auth_state_collection
 
 @pytest.fixture(scope="session")
 def app():
@@ -44,6 +44,7 @@ def clean_db():
         game_progress_collection.delete_many({})
         location_collection.delete_many({})
         chats_collection.delete_many({})
+        auth_state_collection.delete_many({})
     except Exception:
         pass
     yield
