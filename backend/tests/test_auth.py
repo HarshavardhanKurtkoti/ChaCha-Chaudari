@@ -66,13 +66,16 @@ def test_login_invalid_password(client):
     })
     assert login_resp.status_code == 401
 
-def test_google_login(client):
+def test_google_login(client, monkeypatch):
     """Test Google token login and user upsert."""
     fake_google_token = jwt.encode(
         {"email": "gangafan@gmail.com", "name": "Ganga Fan", "sub": "google-sub-456"},
         key="fake",
         algorithm="HS256"
     )
+    import auth
+    monkeypatch.setattr(auth.Config, "GOOGLE_CLIENT_ID", "test-client")
+    monkeypatch.setattr(auth.id_token, "verify_oauth2_token", lambda *args, **kwargs: {"email": "gangafan@gmail.com", "name": "Ganga Fan", "email_verified": True, "sub": "google-sub-456"})
     response = client.post("/auth/google-login", json={"googleToken": fake_google_token})
     assert response.status_code == 200
     data = response.get_json()
@@ -98,3 +101,19 @@ def test_me_unauthorized(client):
     response = client.get("/auth/me")
     assert response.status_code == 401
 
+
+
+def test_logout_revokes_session(client):
+    result = client.post("/auth/register", json={"name": "River Explorer", "email": "revoke@example.com", "password": "Password123!"})
+    headers = {"Authorization": "Bearer " + result.json["token"]}
+    assert client.get("/auth/me", headers=headers).status_code == 200
+    assert client.post("/auth/logout", headers=headers).status_code == 200
+    assert client.get("/auth/me", headers=headers).status_code == 401
+
+def test_google_unverified_token_rejected(client, monkeypatch):
+    import auth
+    monkeypatch.setattr(auth.Config, "GOOGLE_CLIENT_ID", "test-client")
+    def reject(*args, **kwargs):
+        raise ValueError("Invalid token")
+    monkeypatch.setattr(auth.id_token, "verify_oauth2_token", reject)
+    assert client.post("/auth/google-login", json={"googleToken": "forged"}).status_code == 401

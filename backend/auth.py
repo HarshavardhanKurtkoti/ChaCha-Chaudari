@@ -1,14 +1,22 @@
 import os
 import jwt
+import hashlib
+import hmac
+import secrets
+import threading
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+from pymongo.errors import DuplicateKeyError
+from config import Config
 from functools import wraps
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 try:  # Allow running as module or script
-    from .db import users_collection  # type: ignore
+    from .db import users_collection, auth_state_collection  # type: ignore
 except ImportError:  # pragma: no cover
-    from db import users_collection  # type: ignore
+    from db import users_collection, auth_state_collection  # type: ignore
 
 load_dotenv()
 
@@ -21,7 +29,7 @@ if not SECRET_KEY:
     SECRET_KEY = secrets.token_hex(32)
     logging.getLogger(__name__).warning('SECRET_KEY not set; using ephemeral key for this session (not for production)')
 
-ADMIN_CODE = os.getenv('ADMIN_CODE', 'letmein-admin')
+ADMIN_CODE = os.getenv('ADMIN_CODE')
 TOKEN_EXP_HOURS = int(os.getenv('TOKEN_EXP_HOURS', '24'))
 
 
@@ -33,33 +41,66 @@ def create_token(user: dict):
         'email': user.get('email'),
         'name': user.get('name'),
         'age': user.get('age'),
+        'jti': secrets.token_hex(16),
+        'iat': datetime.now(tz=timezone.utc),
         'exp': datetime.now(tz=timezone.utc) + timedelta(hours=TOKEN_EXP_HOURS)
     }
     return jwt.encode(payload, SECRET_KEY, algorithm='HS256')
 
 
+_state_lock = threading.Lock()
+
+
+def _token_key(token):
+    return "revoked:" + hashlib.sha256(token.encode()).hexdigest()
+
+
+def authenticated_user(token):
+    claims = jwt.decode(token, SECRET_KEY, algorithms=['HS256'], options={'require': ['exp', 'email', 'jti', 'iat']})
+    if auth_state_collection.find_one({'_id': _token_key(token)}):
+        raise jwt.InvalidTokenError('Session signed out')
+    user = users_collection.find_one({'email': claims['email']}, {'_id': 0, 'password': 0})
+    if not user:
+        raise jwt.InvalidTokenError('User not found')
+    return user
+
+
 def token_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
-        auth_header = request.headers.get('Authorization')
-        if not auth_header or not auth_header.startswith('Bearer '):
+        header = request.headers.get('Authorization', '')
+        if not header.startswith('Bearer '):
             return jsonify({'error': 'Authorization header missing'}), 401
-        token = auth_header.split(' ', 1)[1]
         try:
-            data = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
-            email = data.get('email')
-            if not email:
-                raise jwt.InvalidTokenError('No email in token')
-            user = users_collection.find_one({'email': email}, {'_id': 0, 'password': 0})
-            if not user:
-                return jsonify({'error': 'User not found'}), 401
-            request.user = user  # type: ignore
-        except jwt.ExpiredSignatureError:
-            return jsonify({'error': 'Token expired'}), 401
-        except jwt.InvalidTokenError as e:
-            return jsonify({'error': 'Invalid token', 'details': str(e)}), 401
+            request.user = authenticated_user(header[7:])
+        except jwt.InvalidTokenError:
+            return jsonify({'error': 'Session invalid or expired'}), 401
         return f(*args, **kwargs)
     return wrapper
+
+
+def claim_guest_message():
+    # A server-side quota, independent of browser storage and shared by both chat routes.
+    # Use the trusted connection address; do not trust arbitrary forwarded headers.
+    browser_id = request.headers.get('X-Guest-ID', '')
+    identity = 'browser:' + browser_id if len(browser_id) == 36 and all(c in '0123456789abcdef-' for c in browser_id) else 'network:' + (request.remote_addr or 'unknown')
+    key = 'guest:' + hmac.new(SECRET_KEY.encode(), identity.encode(), hashlib.sha256).hexdigest()
+    with _state_lock:
+        if auth_state_collection.find_one({'_id': key}):
+            return False
+        try:
+            auth_state_collection.insert_one({'_id': key, 'created': datetime.now(timezone.utc)})
+        except DuplicateKeyError:
+            return False
+    return True
+
+
+@auth_bp.route('/logout', methods=['POST'])
+@token_required
+def logout():
+    token = request.headers['Authorization'][7:]
+    auth_state_collection.update_one({'_id': _token_key(token)}, {'$set': {'revoked': True}}, upsert=True)
+    return jsonify({'signed_out': True})
 
 
 def admin_required(f):
@@ -75,15 +116,15 @@ def admin_required(f):
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json() or {}
-    name = data.get('name', '').strip()
-    email = data.get('email', '').lower().strip()
+    name = str(data.get('name') or '').strip()
+    email = str(data.get('email') or '').lower().strip()
     password = data.get('password', '')
     admin_code = data.get('admin_code')
     # Optional age for personalization
     age = data.get('age')
 
-    if not name or not email or not password:
-        return jsonify({'error': 'Missing fields'}), 400
+    if not name or not email or '@' not in email or not isinstance(password, str) or len(password) < 8:
+        return jsonify({'error': 'Name, valid email and a password of at least 8 characters are required'}), 400
 
     if users_collection.find_one({'email': email}):
         return jsonify({'error': 'Email already used'}), 409
@@ -92,11 +133,14 @@ def register():
         'name': name,
         'email': email,
         'password': generate_password_hash(password),
-        'is_admin': admin_code == ADMIN_CODE,
+        'is_admin': bool(ADMIN_CODE and admin_code == ADMIN_CODE),
         'created': datetime.now(timezone.utc).isoformat(),
         'age': int(age) if isinstance(age, (int, float, str)) and str(age).isdigit() else None,
     }
-    users_collection.insert_one(user_doc)
+    try:
+        users_collection.insert_one(user_doc)
+    except DuplicateKeyError:
+        return jsonify({'error': 'Email already used'}), 409
 
     token = create_token(user_doc)
     user_doc.pop('password')
@@ -107,13 +151,13 @@ def register():
 @auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json() or {}
-    email = data.get('email', '').lower().strip()
+    email = str(data.get('email') or '').lower().strip()
     password = data.get('password', '')
-    if not email or not password:
+    if not email or not isinstance(password, str) or not password:
         return jsonify({'error': 'Missing credentials'}), 400
 
     user = users_collection.find_one({'email': email})
-    if not user or not check_password_hash(user['password'], password):
+    if not user or not user.get('password') or not check_password_hash(user['password'], password):
         return jsonify({'error': 'Invalid credentials'}), 401
 
     user_out = {k: v for k, v in user.items() if k not in ('_id', 'password')}
@@ -124,16 +168,17 @@ def login():
 
 @auth_bp.route('/google-login', methods=['POST'])
 def google_login():
-    """Accepts {googleToken} (Google ID token). Minimal decode without signature verification.
-    In production, verify signature with Google's certs.
-    Upserts user and returns JWT token.
-    """
+    """Verify Google identity before creating or signing into an account."""
     data = request.get_json() or {}
     google_token = data.get('googleToken')
     if not google_token:
         return jsonify({'error': 'googleToken required'}), 400
     try:
-        payload = jwt.decode(google_token, options={"verify_signature": False})
+        if not Config.GOOGLE_CLIENT_ID:
+            return jsonify({'error': 'Google sign-in is not configured'}), 503
+        payload = id_token.verify_oauth2_token(google_token, google_requests.Request(), Config.GOOGLE_CLIENT_ID)
+        if not payload.get('email_verified') or not payload.get('sub'):
+            return jsonify({'error': 'Invalid Google credential'}), 401
         email = (payload.get('email') or '').lower().strip()
         name = (payload.get('name') or payload.get('given_name') or email.split('@')[0] or 'User').strip()
         if not email:
@@ -147,19 +192,25 @@ def google_login():
                 'created': datetime.now(timezone.utc).isoformat(),
                 'age': None,
                 'provider': 'google',
+                'google_sub': payload['sub'],
+                'picture': payload.get('picture'),
             }
             users_collection.insert_one(user)
         else:
+            if not user.get('google_sub') and user.get('provider') == 'google' and not user.get('password'):
+                users_collection.update_one({'email': email}, {'$set': {'google_sub': payload['sub']}})
+            elif user.get('google_sub') != payload['sub']:
+                return jsonify({'error': 'This email has an existing account. Sign in with your password.'}), 409
             # Ensure name is populated
             if not user.get('name') and name:
                 users_collection.update_one({'email': email}, {'$set': {'name': name}})
                 user['name'] = name
-        user_out = {k: v for k, v in user.items() if k != '_id'}
+        user_out = {k: v for k, v in user.items() if k not in ('_id', 'password')}
         token = create_token(user_out)
         user_out['token'] = token
         return jsonify(user_out)
     except Exception as e:
-        return jsonify({'error': 'Google token decode failed', 'details': str(e)}), 400
+        return jsonify({'error': 'Google authentication failed'}), 401
 
 
 @auth_bp.route('/google-signup', methods=['POST'])
@@ -178,9 +229,15 @@ def update_profile():
         age = data.get('age')
         if name:
             fields['name'] = str(name).strip()
-        if age is not None:
+            if not fields['name'] or len(fields['name']) > 100:
+                return jsonify({'error': 'Name must be 1–100 characters'}), 400
+        if 'age' in data and age is None:
+            fields['age'] = None
+        elif age is not None:
             try:
                 fields['age'] = int(age)
+                if not 1 <= fields['age'] <= 120:
+                    raise ValueError('age out of range')
             except Exception:
                 return jsonify({'error': 'age must be integer'}), 400
         if not fields:
@@ -195,8 +252,8 @@ def update_profile():
             if not user:
                 return jsonify({'error': 'user not found'}), 404
         user = users_collection.find_one({'email': email}, {'_id': 0, 'password': 0})
-        # issue a fresh token carrying updated claims
-        token = create_token(user)
+        # Keep the same session; personalization is read from the database.
+        token = request.headers['Authorization'][7:]
         return jsonify({'updated': True, 'user': user, 'token': token})
     except Exception as e:
         import logging

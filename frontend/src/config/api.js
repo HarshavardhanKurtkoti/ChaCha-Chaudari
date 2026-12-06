@@ -31,7 +31,7 @@ const normalizeUrl = (url) => {
 // In production or custom environments, VITE_API_BASE_URL can override this.
 const rawApiBase = getEnv('VITE_API_BASE_URL', '');
 export const API_BASE_URL = normalizeUrl(
-  rawApiBase || (typeof window !== 'undefined' && window.location.origin ? '' : 'http://127.0.0.1:5000')
+  rawApiBase || (getEnv('DEV') ? '/api' : typeof window !== 'undefined' && window.location.origin ? '' : 'http://127.0.0.1:5000')
 );
 
 // TTS microservice (port 6001 default)

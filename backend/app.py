@@ -44,7 +44,7 @@ def create_app() -> Flask:
                 "supports_credentials": True,
             },
         },
-        allow_headers=["Content-Type", "Authorization", "X-Requested-With"],
+        allow_headers=["Content-Type", "Authorization", "X-Requested-With", "X-Guest-ID"],
         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         max_age=86400,
     )
@@ -70,6 +70,7 @@ def create_app() -> Flask:
     # 3. Register Blueprints
     # Auth endpoints at /auth/*
     app.register_blueprint(auth_bp)
+    app.register_blueprint(auth_bp, name="api_auth", url_prefix="/api/auth")
     # Chat persistence at /chats/*
     app.register_blueprint(chat_persistence_bp)
     # AI Chat at / and /api

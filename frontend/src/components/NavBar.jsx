@@ -134,7 +134,7 @@ const NavBar = () => {
             <span className="hidden sm:inline">Ask Chacha</span>
           </button>
 
-          <Link to="/account"
+          <Link to={isAuthenticated() ? "/account" : "/login"}
             className="hidden xl:flex shrink-0 items-center justify-center w-11 h-11 rounded-xl bg-surface-950/80 border border-white/10 hover:border-ganga-400/50 text-slate-300 overflow-hidden"
             aria-label={isAuthenticated() ? 'My profile' : 'Sign in'}
           >
@@ -176,7 +176,7 @@ const NavBar = () => {
             );
           })}
           <div className="pt-2 border-t border-white/10">
-            <Link to="/account" onClick={() => setMenuOpen(false)}
+            <Link to={isAuthenticated() ? "/account" : "/login"} onClick={() => setMenuOpen(false)}
               aria-current={isActive('/account') ? 'page' : undefined}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">
               {user?.picture ? <img src={user.picture} alt="" className="w-5 h-5 rounded-full object-cover" /> : <User className="w-4 h-4" />}

@@ -183,6 +183,7 @@ def _init_mongo_collections():
     chats = db['chats']
     game_progress = db['game_progress']
     locations = db['locations']
+    auth_state = db['auth_state']
     try:
         users.create_index('email', unique=True)
         chats.create_index([('user_email', ASCENDING), ('id', ASCENDING)], unique=True)
@@ -191,18 +192,19 @@ def _init_mongo_collections():
         locations.create_index('user_email')
     except Exception as e:
         raise RuntimeError(f'Mongo index creation failed: {e}')
-    return users, chats, game_progress, locations
+    return users, chats, game_progress, locations, auth_state
 
 
 # Initialize collections with graceful fallback
 try:
-    users_collection, chats_collection, game_progress_collection, location_collection = _init_mongo_collections()
+    users_collection, chats_collection, game_progress_collection, location_collection, auth_state_collection = _init_mongo_collections()
     _USING_IN_MEMORY_DB = False
 except Exception:
     users_collection = _InMemoryCollection()
     chats_collection = _InMemoryCollection()
     game_progress_collection = _InMemoryCollection()
     location_collection = _InMemoryCollection()
+    auth_state_collection = _InMemoryCollection()
     _USING_IN_MEMORY_DB = True
 
 
