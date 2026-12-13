@@ -19,4 +19,4 @@ services:
       - key: ENABLE_LOCAL_LLM
         value: "false"
       - key: CORS_ORIGINS
-        value: "*"
+        value: "https://cha-cha-chaudari.harshakurtkoti.in,https://cha-cha-chaudari.vercel.app"
