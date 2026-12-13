@@ -29,12 +29,14 @@ class Config:
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "https://cha-cha-chaudari.vercel.app",
+        "https://cha-cha-chaudari.harshakurtkoti.in",
     ]
     @classmethod
     def get_cors_origins(cls) -> List[str]:
         if cls.FRONTEND_URL:
             if cls.FRONTEND_URL.strip() == "*":
-                return ["*"]
+                log.warning("CORS_ORIGINS=\u0027*\u0027 is unsafe for authenticated endpoints; using explicit trusted origins.")
+                return cls._DEFAULT_ORIGINS.copy()
             origins = [o.strip() for o in cls.FRONTEND_URL.split(",") if o.strip()]
             for d in cls._DEFAULT_ORIGINS:
                 if d not in origins:
