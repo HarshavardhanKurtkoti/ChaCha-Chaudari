@@ -18,3 +18,4 @@ pymongo>=4.9.0
 flask-limiter>=4.0.0
 pytest
 pytest-mock
+google-auth>=2.29,<3

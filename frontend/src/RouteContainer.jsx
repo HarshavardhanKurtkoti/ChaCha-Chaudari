@@ -9,6 +9,7 @@ const Games = React.lazy(() => import('pages/Games'));
 const RiverineEcology = React.lazy(() => import('pages/RiverineEcology'));
 const WarRoom_museum = React.lazy(() => import('pages/WarRoom_museum'));
 const Chat = React.lazy(() => import('pages/Chat'));
+const AuthPage = React.lazy(() => import('pages/AuthPage'));
 const Account = React.lazy(() => import('pages/Account'));
 const NotFound = React.lazy(() => import('pages/NotFound'));
 
@@ -32,11 +33,12 @@ const RouteContainer = () => {
   // Determine if the current route should use dark header/footer styling
   const isDark = location.pathname === '/' || location.pathname === '/home' || location.pathname.startsWith('/games') || location.pathname === '/chat' || location.pathname === '/account' || location.pathname === '/navigation' || location.pathname === '/riverine_ecology' || location.pathname === '/warRoom_museum';
 
+  const authPage = ['/login', '/signup'].includes(location.pathname);
   return (
     <RouteDirectionContext.Provider value={ctx}>
       <div className="min-h-screen flex flex-col">
         {/* Pass dark-mode flag to NavBar/Footer for consistent dark theme */}
-        <NavBar isDark={isDark} />
+        {!authPage && <NavBar isDark={isDark} />}
         <main className="flex-1 overflow-x-hidden">
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
@@ -47,13 +49,15 @@ const RouteContainer = () => {
               <Route path='/warRoom_museum' element={<Page><WarRoom_museum /></Page>} />
               <Route path='/games' element={<Page><Games /></Page>} />
               <Route path='/chat' element={<Page variant="scale"><Chat /></Page>} />
+              <Route path='/login' element={<AuthPage />} />
+              <Route path='/signup' element={<AuthPage signup />} />
               <Route path='/account' element={<Page><Account /></Page>} />
               <Route path='*' element={<Page><NotFound /></Page>} />
             </Routes>
           </AnimatePresence>
         </main>
-        <Footer isDark={isDark} />
-        <ScrollToTopButton />
+        {!authPage && <Footer isDark={isDark} />}
+        {!authPage && <ScrollToTopButton />}
       </div>
     </RouteDirectionContext.Provider>
   );

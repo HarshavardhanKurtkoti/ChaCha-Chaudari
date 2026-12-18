@@ -50,7 +50,13 @@ const MessageProvider = ({ children }) => {
 		});
 	};
 
-	// Persist to localStorage whenever chatHistory changes
+	useEffect(() => {
+        const reset = () => setChatHistory(messages);
+        window.addEventListener('user-logged-out', reset);
+        return () => window.removeEventListener('user-logged-out', reset);
+    }, []);
+
+    // Persist to localStorage whenever chatHistory changes
 	useEffect(() => {
 		try {
 			localStorage.setItem('chatHistory', JSON.stringify(chatHistory));

@@ -15,6 +15,8 @@ import { BotStateContext } from 'context/BotState';
 import SelectLang from 'components/SelectLang';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
+import { Link, useNavigate } from 'react-router-dom';
 import { API_BASE_URL, TTS_BASE_URL } from 'config/api';
 import PropTypes from 'prop-types';
 import { ChachaCanvas } from './Bot';
@@ -23,6 +25,24 @@ import VoiceActivityBox from 'components/VoiceActivityBox';
 
 const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 	const { t } = useTranslation();
+    const auth = useAuth();
+    const navigate = useNavigate();
+    const [guestUsed, setGuestUsed] = useState(() => localStorage.getItem('smartganga.guestUsed') === '1');
+    const inFlight = useRef(false);
+    const guestBlocked = !auth.isAuthenticated() && guestUsed;
+    const authHeaders = () => {
+      if (auth.token) return { Authorization: 'Bearer ' + auth.token };
+      let id = localStorage.getItem('smartganga.guestId');
+      if (!id) { id = crypto.randomUUID(); localStorage.setItem('smartganga.guestId', id); }
+      return { 'X-Guest-ID': id };
+    };
+    const markGuestUsed = () => { if (!auth.token) { localStorage.setItem('smartganga.guestUsed', '1'); setGuestUsed(true); } };
+    const goToLogin = prompt => navigate('/login', { state: { from: '/chat', initialPrompt: prompt } });
+    const handleChatDenied = (status, prompt) => {
+      if (status === 401) { auth.clear(); goToLogin(prompt); return true; }
+      if (status === 403) { markGuestUsed(); goToLogin(prompt); return true; }
+      return false;
+    };
 	const { settings } = useSettings();
 
 	// Local state to track TTS playback for the UI indicator
@@ -64,38 +84,6 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 		}
 	}, [audio]);
 
-	// On mount, optionally trigger voice flow via custom event. We intentionally don't include
-	// addMessage/getResponse/setIsSpeaking in deps to avoid re-wiring handlers repeatedly.
-	useEffect(() => {
-		const handler = (e) => {
-			if (e.detail && e.detail.message == 'hello') {
-				// Do not force-enable audio here; respect the user's Voice on/off toggle.
-				const userInitiated = !!e.detail.userInitiated;
-				if (!userInitiated) {
-					// If not user-initiated, do not add a user message or call backend.
-					return;
-				}
-				// User initiated: send the greeting prompt to backend as before
-				addMessage('user', 'hello');
-				setState('waiting');
-				getResponse({ prompt: 'hello', lang }, '/llama-chat').then(resp => {
-					setState('idle');
-					if (resp && resp.data && resp.data.result) {
-						addMessage('assistant', resp.data.result);
-						if (audio) {
-							if (setIsSpeaking) setIsSpeaking(true);
-							playTTS(resp.data.result);
-						} else {
-							if (setIsSpeaking) setIsSpeaking(false);
-						}
-					}
-				});
-			}
-		};
-		window.addEventListener('activate-chatbot-voice', handler);
-		return () => window.removeEventListener('activate-chatbot-voice', handler);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [audio]);
 
 	// Canvas-based particle system (faster than DOM nodes). Respects settings.animationQuality
 	useEffect(() => {
@@ -469,30 +457,11 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 					ageGroup = age <= 10 ? 'kid' : age < 16 ? 'teen' : 'adult';
 				}
 			} catch (e) { console.debug('userProfile parse error', e); }
-			const userToken = localStorage.getItem('userToken');
-			const payload = { ...userdata, ageGroup, name };
-			// Provide recent conversation history for context (last 12 messages)
-			// try {
-			// 	payload.history = (chatHistory || []).slice(-12);
-			// } catch { }
-			// Previously we forced a concise, "fast"/fallback mode in voice. That produced
-			// gist-like answers (e.g., "Here's the gist…"). Now we default to full answers
-			// unless explicitly requested elsewhere. Leave speed undefined to let the
-			// server choose its normal behavior.
-			try {
-				void audio; // no-op, we simply avoid forcing speed here
-			} catch { }
-			// Ensure we only send a sane Authorization header (avoid sending 'null' or empty)
-			const safeToken = (userToken && userToken !== 'null') ? userToken : null;
-			const headers = safeToken ? { 'Authorization': `Bearer ${safeToken}` } : {};
-
-			// Debug: log baseURL, headers and payload to help diagnose preflight/latency
-			try {
-				console.debug('llama-chat request', { baseURL: api.defaults.baseURL, endpoint, headers, payload });
-			} catch { /* ignore */ }
-
+            const payload = { ...userdata, ageGroup, name };
+            const headers = authHeaders();
 			const t0 = performance.now();
 			const response = await api.post(endpoint, payload, { headers });
+            markGuestUsed();
 			const t1 = performance.now();
 			const serverMs = (response?.data?.latency_ms ?? 0);
 			const clientMs = Math.round(t1 - t0);
@@ -504,7 +473,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 			setState('thinking');
 			return response;
 		} catch (err) {
-			console.error(err);
+			if (!handleChatDenied(err.response?.status, userdata.prompt)) throw err;
 		}
 	};
 
@@ -529,42 +498,20 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 			} catch { }
 
 			// Debug log for networking
-			try { console.debug('llama-chat-stream request', { baseURL, url: `${baseURL}/llama-chat-stream`, payload, options }); } catch { }
+
 			// Ensure language hint travels with the request so backend can reply in the selected app language
 			const appLang = settings?.language === 'hi' ? 'hi-IN' : 'en-US';
 			payload.lang = appLang;
 			const streamUrl = `${String(baseURL).replace(/\/$/, '')}/llama-chat-stream`;
 			const resp = await fetch(streamUrl, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: { 'Content-Type': 'application/json', ...authHeaders() },
 				body: JSON.stringify(payload)
 			});
-			if (!resp.ok || !resp.body) {
-				console.warn('Stream endpoint failed; falling back', { status: resp.status });
-				// Fallback to non-streaming path and handle UI updates here
-				try {
-					const fallback = await getResponse(userdata, '/llama-chat');
-					setState('idle');
-					if (fallback && fallback.data && fallback.data.result) {
-						if (options.appendToLast) {
-							updateLastAssistant(String(fallback.data.result || ''));
-						} else {
-							addMessage('assistant', fallback.data.result);
-						}
-						try {
-							if (audio) await playTTS(fallback.data.result);
-						} catch { }
-					}
-					return;
-				} catch (e) {
-					console.error('fallback /llama-chat failed', e);
-					setState('idle');
-					if (!created) {
-						addMessage('assistant', 'I am currently unable to reach the Ganga intelligence backend. Please verify that the backend service is running on http://127.0.0.1:5000.');
-					}
-					return;
-				}
-			}
+            if (handleChatDenied(resp.status, userdata.prompt)) { setState('idle'); return; }
+            if (!resp.ok || !resp.body) throw new Error('Chat temporarily unavailable');
+            markGuestUsed();
+            if (!options.appendToLast) addMessage('user', userdata.prompt);
 			setState('thinking');
 			// Collect the full assistant text locally so we can TTS it reliably
 			let finalText = '';
@@ -815,14 +762,15 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 	const sendMessage = async (explicitText) => {
 		try {
 			const text = typeof explicitText === 'string' && explicitText.trim() ? explicitText.trim() : message;
-			if (!text) return;
+			if (!text.trim() || inFlight.current || auth.loading) return;
+            if (guestBlocked) { goToLogin(text); return; }
+            inFlight.current = true;
 			// Any manual send cancels a pending continuation hint
 			setContinueHint(false);
 			setContinueAppend(false);
 			SpeechRecognition.stopListening();
 			resetTranscript();
 			setIsTyping(false);
-			addMessage('user', text);
 			setState('waiting');
 			setMessage('');
 			resetTranscript();
@@ -834,6 +782,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 				let resp = await getResponse({ prompt: text, lang }, '/llama-chat');
 				setState('idle');
 				if (resp && resp.data && resp.data.result) {
+                    addMessage('user', text);
 					addMessage('assistant', resp.data.result);
 					if (audio) {
 						playTTS(resp.data.result);
@@ -846,8 +795,8 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 		} catch (e) {
 			console.error('sendMessage error', e);
 			setState('idle');
-			addMessage('assistant', 'Sorry, I am having trouble connecting to the river intelligence right now. Please verify that the backend server is running on http://127.0.0.1:5000.');
-		}
+			addMessage('assistant', 'Chacha is temporarily unavailable. Please try again.');
+		} finally { inFlight.current = false; }
 	};
 
 	const handleaudio = () => {
@@ -856,6 +805,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 	};
 
 	const continueAnswer = async () => {
+        if (guestBlocked) { goToLogin(''); return; }
 		try {
 			setContinueHint(false);
 			// Ask the model to continue; append to last assistant bubble
@@ -1031,7 +981,8 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 										<button onClick={() => setTtsOffline(false)} className='text-amber-300 hover:text-white text-xs px-1' aria-label='Dismiss TTS status'>✕</button>
 									</div>
 								)}
-								<div className='chat-pill-container'>
+								{!auth.isAuthenticated() && <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-2 rounded-lg bg-ganga-500/10 text-sm text-ganga-300"><span>{guestUsed ? 'Your free question is complete. Sign in to keep exploring.' : 'Your first question is on us.'}</span><Link to="/login" state={{from:'/chat',initialPrompt:message}} className="quiet-link">Sign in <ArrowRight size={15}/></Link></div>}
+                                <div className='chat-pill-container'>
 									<div className='chat-pill' role='search'>
 										<div className='chat-pill__left'>
 											<div style={{ width: '120px' }}>
@@ -1080,7 +1031,7 @@ const ChatBot = ({ setIsSpeaking, initialPrompt }) => {
 											<button
 												className='chat-pill__send'
 												onClick={() => { void sendMessage(); }}
-												disabled={!message || state !== 'idle'}
+												disabled={!message || state !== 'idle' || auth.loading}
 												aria-label='Send'
 											>
 												<span className='chat-pill__send-text'>{t('chat.send')}</span>
